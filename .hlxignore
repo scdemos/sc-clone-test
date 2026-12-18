@@ -9,4 +9,3 @@ workers/*
 
 # Node setup script, not served
 /tools/sc-setup/
-/sc.setup.json

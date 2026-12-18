@@ -61,6 +61,16 @@ Rich text in the JSON (story body, event details, FAQ answers) is cleaned by the
 
 Listing pages and the app pick up changes on the next load: they read the JSON directly.
 
+## Sidekick Edit routing
+
+The Sidekick's `editUrlPattern` opens `tools/sidekick/edit.html` on the site's main preview origin. The router reads the public, non-sensitive `sc.setup.json` to resolve singleton page paths to their source documents, then checks the source JSON for `metadata.schemaName` and an object-valued `data` field.
+
+- Structured documents open in `https://da.live/form#/<org>/<site>/<document-path>`.
+- Regular pages and missing JSON sources open in `https://da.live/edit#/<org>/<site>/<page-path>` (Canvas for EW-enabled sites). A listing such as `/en/locations` is not treated as structured just because its children are.
+- Network, authorization, configuration and invalid-JSON errors stop routing and display an error instead of opening the wrong editor.
+
+Deploy the router, setup file and Sidekick configuration together to `main` before using Edit. The router derives the organization and site from its AEM hostname. To test uncommitted changes locally, open `http://localhost:3000/tools/sidekick/edit.html?org=scdemos&site=sc-clone-test#/en/locations/new-york` directly; test `/en/locations` for regular editing and `/en/support` for a mapped singleton when its source document exists. The router only reads content; it does not save, preview or publish it.
+
 ## Query index (app)
 
 `https://sc-api.aem.services/preview/scdemos/demo-sc/query.json?q=schemaName:event house:new-york` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's house screen uses it for "what's on here".
