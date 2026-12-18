@@ -36,5 +36,5 @@
       "passReferrer": true
     }
   ],
-  "editUrlPattern": "https://da.live/edit#/{{org}}/{{site}}{{pathname}}"
+  "editUrlPattern": "https://main--{{site}}--{{org}}.aem.page/tools/sidekick/edit.html#{{pathname}}"
 }
