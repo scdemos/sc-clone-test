@@ -52,7 +52,7 @@
 
   /* on small screens a long figure (e.g. "4,451 mm") shrinks to fit its half-width column */
   font-size: min(var(--step-6), 25cqi);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.05em;

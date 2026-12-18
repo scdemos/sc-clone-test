@@ -74,7 +74,7 @@
 .offer-summary .offer-summary-timer strong {
   color: var(--color-accent-text);
   font-size: var(--step-3);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }

@@ -3,11 +3,13 @@
  * Wires up a Structured Content site built from this base: the one after a CloneIt clone, or
  * this base itself after its content types change.
  *
- *   node tools/sc-setup/sc-setup.mjs --org scdemos --site my-demo [--steps config,publish,index,verify]
+ *   node tools/sc-setup/sc-setup.mjs --org scdemos --site my-demo [--steps schemas,config,publish,index,verify]
  *                                    [--tier preview|live|both] [--dry-run]
  *
  * Reads sc.setup.json (this repo) and the site profile document (`profile` in that file; its
  * `types` list the entry folders). Steps:
+ *   schemas  copies models/*.json to /.da/forms/schemas/ in the site, where the Structured Content
+ *            editor reads them (git is the source of truth; a changed model reaches authors here)
  *   config   JSON2HTML rules (one per type folder plus the singleton pages), the site's content
  *            overlay, editor.path rows that open the Structured Content editor, page index config
  *   publish  preview, then publish: entries (.json) first, then other data documents, then the
@@ -20,7 +22,7 @@
  * the given org/site. Safe to rerun: each step compares before writing.
  */
 /* global process */
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +37,7 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 function parseArgs(argv) {
   const args = {
-    steps: 'config,publish,index,verify', tier: 'both', dryRun: false,
+    steps: 'schemas,config,publish,index,verify', tier: 'both', dryRun: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
@@ -46,11 +48,11 @@ function parseArgs(argv) {
     }
   }
   if (!NAME.test(args.org || '') || !NAME.test(args.site || '')) {
-    throw new Error('Usage: sc-setup.mjs --org <org> --site <site> [--steps config,publish,index,verify] [--tier preview|live|both] [--dry-run]');
+    throw new Error('Usage: sc-setup.mjs --org <org> --site <site> [--steps schemas,config,publish,index,verify] [--tier preview|live|both] [--dry-run]');
   }
   if (!['preview', 'live', 'both'].includes(args.tier)) throw new Error('--tier must be preview, live or both');
   args.steps = new Set(args.steps.split(','));
-  const known = ['config', 'publish', 'index', 'verify'];
+  const known = ['schemas', 'config', 'publish', 'index', 'verify'];
   if ([...args.steps].some((s) => !known.includes(s))) throw new Error(`--steps takes ${known.join(', ')}`);
   args.tiers = args.tier === 'both' ? ['preview', 'live'] : [args.tier];
   return args;
@@ -106,7 +108,17 @@ async function loadInputs(ctx) {
   if (!profile?.data?.types?.length) throw new Error(`No content types in ${setup.profile}.json on ${ctx.org}/${ctx.site}`);
   const types = profile.data.types.filter((t) => NAME.test(t.id || '') && NAME.test(t.folder || ''));
   const features = profile.data.features || {};
-  const pages = setup.pages.filter((p) => !p.feature || features[p.feature] !== false);
+  const wanted = setup.pages.filter((p) => !p.feature || features[p.feature] !== false);
+  // a rebranded site drops a singleton page by deleting its document
+  // only a 404 means deleted: any other failure stops, so a flaky read can't drop a route
+  const present = await pool(wanted, 4, async (p) => {
+    const resp = await call(ctx, 'GET', `${ctx.source}${p.document}.json`);
+    if (resp.status === 404) return false;
+    if (!resp.ok) throw new Error(`Reading ${p.document}.json failed: ${resp.status}`);
+    return true;
+  });
+  const pages = wanted.filter((p, i) => present[i]);
+  wanted.filter((p, i) => !present[i]).forEach((p) => log(`pages   ${p.path}: skipped, no ${p.document} document`));
   return {
     setup, profile, types, pages,
   };
@@ -146,6 +158,23 @@ function json2htmlRules(ctx, { setup, types, pages }) {
       relativeURLPrefix: `${host}${base}/${t.folder}`,
     })),
   ];
+}
+
+/** Copies every model in models/ to the editor's schema folder, when it differs. */
+async function stepSchemas(ctx) {
+  const files = (await readdir(join(ROOT, 'models'))).filter((f) => f.endsWith('.json'));
+  let written = 0;
+  await pool(files, 4, async (f) => {
+    const local = JSON.parse(await readFile(join(ROOT, 'models', f), 'utf8'));
+    const url = `${ctx.source}/.da/forms/schemas/${f}`;
+    const remote = await getJson(ctx, url);
+    if (JSON.stringify(remote) === JSON.stringify(local)) return;
+    if (ctx.dryRun) { log(`schemas ${f}: would write`); return; }
+    const resp = await call(ctx, 'PUT', url, JSON.stringify(local, null, 2), 'application/json');
+    if (!resp.ok) ctx.failures.push(`schema ${f} ${resp.status}`);
+    else written += 1;
+  });
+  log(`schemas ${files.length} models, ${written} written`);
 }
 
 async function stepConfig(ctx, inputs) {
@@ -307,6 +336,15 @@ async function stepIndex(ctx, inputs) {
 async function stepVerify(ctx, inputs) {
   const p = ctx.plan || await plan(ctx, inputs);
   const { locale } = inputs.setup;
+  // every folder here opens in the Structured Content editor, so a sheet in it can't be
+  // edited: sheets (forms, option lists) belong in /<locale>/forms/ or another folder
+  const dataDocs = await listJson(ctx, `/${locale}/${inputs.setup.dataFolder}`);
+  await pool(dataDocs, 4, async (d) => {
+    const resp = await call(ctx, 'GET', `${ctx.source}${d}`);
+    if (!resp.ok) { ctx.failures.push(`read ${d} ${resp.status}`); return; }
+    const json = await resp.json().catch(() => null);
+    if (!json?.metadata?.schemaName) ctx.failures.push(`${d} is not Structured Content: move it out of /${locale}/${inputs.setup.dataFolder}/ (sheets go in /${locale}/forms/)`);
+  });
   for (const tier of ctx.tiers) {
     const host = `https://main--${ctx.site}--${ctx.org}.aem.${tier === 'live' ? 'live' : 'page'}`;
     for (const t of inputs.types) {
@@ -345,6 +383,7 @@ async function main() {
   };
   const inputs = await loadInputs(ctx);
   log(`sc-setup ${ctx.org}/${ctx.site}: types ${inputs.types.map((t) => `${t.id}→/${t.folder}`).join(', ')}${ctx.dryRun ? ' (dry run)' : ''}`);
+  if (ctx.steps.has('schemas')) await stepSchemas(ctx);
   if (ctx.steps.has('config')) await stepConfig(ctx, inputs);
   if (ctx.steps.has('publish')) ctx.plan = await stepPublish(ctx, inputs);
   if (ctx.steps.has('index')) await stepIndex(ctx, inputs);

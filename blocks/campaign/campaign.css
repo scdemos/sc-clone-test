@@ -42,7 +42,7 @@
   max-width: 12em;
   margin-bottom: var(--gap-s);
   font-size: var(--step-5);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   line-height: 1;
   letter-spacing: var(--tracking-tight);
 }
@@ -80,7 +80,7 @@
 .campaign .campaign-meta strong {
   color: var(--color-highlight);
   font-size: var(--step-2);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }

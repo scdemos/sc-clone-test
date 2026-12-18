@@ -699,7 +699,7 @@
 .cards.tiers .cards-card-price strong {
   margin-right: 0.15em;
   font-size: var(--step-5);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
 }
@@ -909,7 +909,7 @@
 
 .cards.panel.emphasis .cards-card-body :is(h2, h3, h4) {
   font-size: var(--step-3);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-snug);
 }
 
@@ -1265,7 +1265,7 @@
 .cards.stats .cards-card-body :is(h2, h3, h4) {
   color: var(--color-accent-text);
   font-size: var(--step-5);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
 }

@@ -43,7 +43,7 @@ header:has(> .header) {
 
 .header .header-announce strong {
   color: var(--flame-400);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
 }
 
 .header .header-announce-cta {
@@ -90,7 +90,7 @@ header:has(> .header) {
   gap: 0.55rem;
   color: var(--color-text-strong);
   font-size: 1.35rem;
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   letter-spacing: -0.04em;
   text-decoration: none;
 }
@@ -109,8 +109,8 @@ header:has(> .header) {
 .header .header-logo {
   display: block;
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: auto;
+  height: var(--brand-logo-height, 2rem);
 }
 
 .header a:focus-visible,
@@ -843,7 +843,7 @@ body.nav-layout-rail {
     flex: none;
     color: var(--color-accent-text);
     font-size: var(--step-0);
-    font-weight: var(--weight-black);
+    font-weight: var(--weight-display);
     line-height: 1;
   }
 

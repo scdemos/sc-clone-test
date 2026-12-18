@@ -100,7 +100,7 @@
           "items": {
             "type": "string",
             "title": "Service",
-            "maxLength": 40
+            "maxLength": 60
           },
           "maxItems": 12,
           "description": "What visitors can do or use here"

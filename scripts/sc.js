@@ -76,6 +76,12 @@ function locationRow({ path, data }) {
   return {
     id: slug(path),
     path: path,
+    // card fields, so a catalog block can list locations like any other type
+    url: path,
+    title: data.name,
+    summary: data.summary || '',
+    image: mediaUrl(path, data.image?.src),
+    imageAlt: data.image?.alt || '',
     name: data.name,
     neighbourhood: data.neighbourhood,
     city: data.city,

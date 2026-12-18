@@ -141,7 +141,7 @@
   color: var(--color-on-accent);
   font: inherit;
   font-size: var(--step-n2);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   box-shadow: var(--shadow-2);
   cursor: pointer;
   transform: translate(-50%, -100%) rotate(-45deg);
@@ -329,7 +329,7 @@
   background: color-mix(in srgb, var(--ink-950) 72%, transparent);
   color: var(--stone-50);
   font-size: var(--step-n2);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
 }
 
 .locations .art-rings {

@@ -252,7 +252,7 @@ html[data-theme='dark'] .hero .hero-img-dark {
 .hero .hero-proof strong {
   color: var(--color-text-strong);
   font-size: var(--step-2);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-snug);
   line-height: 1.15;
@@ -286,7 +286,7 @@ html[data-theme='dark'] .hero.home {
 .hero.home .hero-title {
   max-width: 9.5em;
   font-size: clamp(2.9rem, 1.2rem + 5.6vw, 7.25rem);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -451,23 +451,23 @@ main > .section > .hero-wrapper:has(> .hero.banner) {
   --color-bg: var(--ink-950);
   --color-text: var(--stone-100);
   --color-text-strong: var(--white);
-  --color-text-muted: #b4b6c6;
+  --color-text-muted: var(--stone-400);
   --color-border: rgb(255 255 255 / 25%);
   --color-border-strong: rgb(255 255 255 / 55%);
   --color-accent-fill: var(--flame-400);
-  --color-accent-fill-hover: #ff9466;
+  --color-accent-fill-hover: color-mix(in srgb, var(--flame-400) 80%, var(--white));
   --color-accent-glow: color-mix(in srgb, var(--flame-400) 35%, transparent);
   --color-on-accent: var(--ink-1000);
   --color-accent-text: var(--flame-400);
-  --color-accent-hover: #ff9466;
+  --color-accent-hover: color-mix(in srgb, var(--flame-400) 80%, var(--white));
   --color-link: var(--flame-400);
-  --color-link-hover: #ff9466;
+  --color-link-hover: color-mix(in srgb, var(--flame-400) 80%, var(--white));
   --color-focus: var(--volt-400);
   --focus-ring: 0 0 0 var(--focus-offset) var(--color-bg), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--color-focus);
 
   display: grid;
   align-items: center;
-  min-height: 26.25rem;
+  min-height: var(--brand-banner-min-height, 26.25rem);
   padding-block: 0;
   border-image: none;
   color-scheme: dark;
@@ -498,8 +498,8 @@ main > .section > .hero-wrapper:has(> .hero.banner) {
   position: absolute;
   inset: 0;
   background: linear-gradient(0deg,
-    color-mix(in srgb, var(--ink-1000) 85%, transparent) 0%,
-    color-mix(in srgb, var(--ink-1000) 60%, transparent) 100%);
+    color-mix(in srgb, var(--ink-1000) var(--brand-banner-scrim-bottom, 85%), transparent) 0%,
+    color-mix(in srgb, var(--ink-1000) var(--brand-banner-scrim-top, 60%), transparent) 100%);
 }
 
 .hero.banner .hero-art {
@@ -529,7 +529,7 @@ main > .section > .hero-wrapper:has(> .hero.banner) {
 
 @media (width >= 900px) {
   .hero.banner {
-    min-height: 32rem;
+    min-height: var(--brand-banner-min-height, 32rem);
   }
 
   .hero.banner .hero-inner {
@@ -538,14 +538,14 @@ main > .section > .hero-wrapper:has(> .hero.banner) {
 
   .hero.banner .hero-media::after {
     background: linear-gradient(90deg,
-      color-mix(in srgb, var(--ink-1000) 85%, transparent) 0%,
-      color-mix(in srgb, var(--ink-1000) 55%, transparent) 45%,
+      color-mix(in srgb, var(--ink-1000) var(--brand-banner-scrim-bottom, 85%), transparent) 0%,
+      color-mix(in srgb, var(--ink-1000) var(--brand-banner-scrim-top, 55%), transparent) 45%,
       transparent 80%);
   }
 }
 
 @media (width >= 1200px) {
   .hero.banner {
-    min-height: 35rem;
+    min-height: var(--brand-banner-min-height, 35rem);
   }
 }

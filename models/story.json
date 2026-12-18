@@ -21,13 +21,12 @@
           "type": "string",
           "title": "Category",
           "enum": [
-            "Cover story",
-            "Living",
-            "Places",
-            "Members",
-            "Craft",
-            "Guide",
-            "Inspiration"
+            "From The Magazine",
+            "Travel",
+            "Food & Drink",
+            "Lifestyle & Culture",
+            "Wellbeing",
+            "Family"
           ]
         },
         "teaser": {

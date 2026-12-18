@@ -27,49 +27,69 @@
    * To re-theme for a customer, re-assign the values only; never rename them.
    * Keep the ink ramp dark and the stone ramp light so text contrast holds.
    */
-  --ink-1000: #07060d;
-  --ink-950: #0e0c1a;
-  --ink-900: #151325;
-  --ink-800: #211e36;
-  --ink-700: #322e4b;
-  --stone-600: #565b6b;
-  --stone-500: #7a7f8f;
-  --stone-400: #a3a7b4;
-  --stone-300: #d0d3dc;
-  --stone-200: #e6e8ee;
-  --stone-100: #f2f3f7;
-  --stone-50: #f8f9fb;
+  --ink-1000: #000;
+  --ink-950: #0f0f0f;
+  --ink-900: #1f1f1f;
+  --ink-800: #2d2d2d;
+  --ink-700: #4d4d4d;
+  --stone-600: #595959;
+  --stone-500: #767676;
+  --stone-400: #a6a6a6;
+  --stone-300: #d6d6d6;
+  --stone-200: #e6e6e6;
+  --stone-100: #f0f0f0;
+  --stone-50: #f8f8f8;
   --white: #fff;
-  --flame-700: #b0240a;
-  --flame-600: #d6300d;
-  --flame-500: #ff4f1a;
-  --flame-400: #ff7a45;
-  --flame-100: #ffe8de;
-  --magenta-600: #c2185b;
-  --magenta-500: #ff2e7e;
-  --volt-400: #d6ff3d;
-  --aurora-600: #5b3fd9;
-  --aurora-500: #7c5cff;
-  --aurora-300: #b9a8ff;
-  --aurora-100: #efebff;
+  --flame-700: #000;
+  --flame-600: #1f1f1f;
+  --flame-500: #2d2d2d;
+  --flame-400: #e6e6e6;
+  --flame-100: #f0f0f0;
+  --magenta-600: #1d3446;
+  --magenta-500: #27455c;
+  --volt-400: #fff;
+  --aurora-600: #1d3446;
+  --aurora-500: #27455c;
+  --aurora-300: #9fb2c1;
+  --aurora-100: #e9eef2;
   --mint-600: #12805a;
   --mint-100: #dcf5ea;
   --amber-600: #8a5a00;
   --amber-100: #fdf1d6;
-  --gradient-vivid: linear-gradient(120deg, var(--flame-500) 0%, var(--magenta-500) 50%, var(--aurora-500) 100%);
-  --brand-font-sans: montserrat, montserrat-fallback, system-ui, sans-serif;
+  --gradient-vivid: linear-gradient(120deg, var(--ink-900) 0%, var(--aurora-500) 100%);
+  --brand-font-sans: 'EB Garamond', eb-garamond-fallback, garamond, serif;
+  --brand-font-display: cormorant, cormorant-fallback, 'Times New Roman', serif;
+  --brand-font-label: 'Helvetica Neue', helvetica, arial, sans-serif;
+
+  /* type and control treatments; each falls back to the base look when unset */
+  --brand-heading-weight: 300;
+  --brand-heading-tracking: 0;
+  --brand-h1-case: uppercase;
+  --brand-h1-tracking: 0.04em;
+  --brand-label-tracking: 0.25em;
+  --brand-eyebrow-rule: none;
+  --brand-button-case: uppercase;
+  --brand-button-tracking: 0.2em;
+  --brand-button-arrow: none;
+  --brand-button-shadow: none;
+  --brand-logo-height: 3rem;
+  --brand-banner-scrim-bottom: 45%;
+  --brand-banner-scrim-top: 10%;
+  --brand-banner-min-height: clamp(28rem, 70svh, 48rem);
 
   /* BRAND TOKENS:end */
 
   /* ---- 2. Structural tokens ---- */
   --font-sans: var(--brand-font-sans);
-  --font-display: var(--font-sans);
+  --font-display: var(--brand-font-display, var(--font-sans));
+  --font-label: var(--brand-font-label, var(--font-sans));
   --font-mono: 'JetBrains Mono', jetbrains-mono-fallback, ui-monospace, menlo, consolas, monospace;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --weight-black: 800;
+  --weight-display: var(--brand-heading-weight, var(--weight-black));
   --leading-tight: 1.05;
   --leading-snug: 1.2;
   --leading-body: 1.6;
@@ -109,12 +129,12 @@
   --grid-gap-tight: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
 
   /* radii */
-  --radius-xs: 6px;
-  --radius-s: 10px;
-  --radius-m: 16px;
-  --radius-l: 24px;
-  --radius-xl: 36px;
-  --radius-pill: 999px;
+  --radius-xs: 0;
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+  --radius-xl: 0;
+  --radius-pill: 0;
 
   /* borders, elevation, focus */
   --border-width: 1px;
@@ -280,6 +300,24 @@ main > .section.flame,
 }
 
 @font-face {
+  font-family: cormorant-fallback;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  size-adjust: 88%;
+  ascent-override: 100%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: eb-garamond-fallback;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  size-adjust: 96%;
+  ascent-override: 95%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: jetbrains-mono-fallback;
   src: local('Courier New'), local('CourierNewPSMT');
   size-adjust: 100%;
@@ -363,25 +401,26 @@ h6 {
   margin: 0 0 0.5em;
   color: var(--color-text-strong);
   font-family: var(--font-display);
-  font-weight: var(--weight-bold);
+  font-weight: var(--brand-heading-weight, var(--weight-bold));
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-snug);
+  letter-spacing: var(--brand-heading-tracking, var(--tracking-snug));
   text-wrap: balance;
   scroll-margin: calc(var(--header-h) + 1rem);
 }
 
 h1 {
   font-size: var(--step-5);
-  font-weight: var(--weight-black);
+  font-weight: var(--brand-heading-weight, var(--weight-black));
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--brand-h1-tracking, var(--tracking-tight));
+  text-transform: var(--brand-h1-case, none);
 }
 
 h2 {
   font-size: var(--step-4);
-  font-weight: var(--weight-black);
+  font-weight: var(--brand-heading-weight, var(--weight-black));
   line-height: 1.1;
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--brand-heading-tracking, var(--tracking-tight));
 }
 
 h3 { font-size: var(--step-2); }
@@ -514,9 +553,10 @@ button {
   gap: 0.6em;
   margin: 0 0 var(--gap-s);
   color: var(--color-accent-text);
+  font-family: var(--font-label);
   font-size: var(--step-n2);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: var(--brand-label-tracking, var(--tracking-wide));
   line-height: 1.3;
   text-transform: uppercase;
 }
@@ -524,6 +564,7 @@ button {
 .eyebrow::before,
 .heading-group p::before {
   content: '';
+  display: var(--brand-eyebrow-rule, block);
   flex: none;
   width: 1.75em;
   height: 2px;
@@ -569,16 +610,18 @@ button.button {
   background: none;
   color: var(--color-text-strong);
   font: inherit;
+  font-family: var(--font-label);
   font-style: normal;
   font-weight: var(--weight-bold);
   line-height: 1.3;
+  text-transform: var(--brand-button-case, none);
   text-decoration: none;
   cursor: pointer;
 }
 
 a.button:any-link::after,
 button.button::after {
-  content: '→';
+  content: var(--brand-button-arrow, '→');
   color: var(--color-accent-text);
   transition: transform var(--duration-2) var(--ease-out);
 }
@@ -610,7 +653,7 @@ button.button.secondary {
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-size: var(--step-n1);
-  letter-spacing: 0.01em;
+  letter-spacing: var(--brand-button-tracking, 0.01em);
   line-height: 1.1;
   white-space: nowrap;
   transition:
@@ -622,7 +665,7 @@ button.button.secondary {
 
 a.button.primary:any-link,
 button.button.primary {
-  box-shadow: 0 8px 20px -14px var(--color-accent-glow);
+  box-shadow: var(--brand-button-shadow, 0 8px 20px -14px var(--color-accent-glow));
 }
 
 a.button.primary:any-link::after,

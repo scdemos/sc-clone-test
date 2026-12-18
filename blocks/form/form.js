@@ -144,6 +144,27 @@ const sheetUrl = (raw, anyAem = false) => {
 const isUrl = (options) => /^(https?:\/\/|\/)/.test(String(options || '').trim());
 
 /**
+ * Options from a Structured Content collection (e.g. /en/data/collections/locations): one per
+ * entry, valued by its slug (so `?location=austin` preselects) and labelled by its name or title.
+ * Entries are read from the collection's own site only.
+ * @param {object} json - The collection document
+ * @param {string} src - Where the collection was fetched from
+ * @returns {Promise<Array<{value: string, label: string, description: string}>>}
+ */
+async function collectionOptions(json, src) {
+  const { origin } = new URL(src, SITE);
+  const paths = (json.data?.items || []).filter((p) => /^\/[a-z0-9][\w/-]*$/i.test(p || ''));
+  const entries = await Promise.all(paths.map((p) => fetch(`${origin}${p}.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)));
+  return entries.map((entry, i) => {
+    const value = paths[i].split('/').pop();
+    const label = entry?.data?.name || entry?.data?.title;
+    return label && { value, label, description: '' };
+  }).filter(Boolean);
+}
+
+/**
  * Options listed in a sheet: `option` and `value` columns, or `name` and `id` (e.g. the
  * locations sheet), so a value can come straight from a link such as `?location=new-york`;
  * an optional `description` column adds a line under a radio or checkbox option.
@@ -151,9 +172,12 @@ const isUrl = (options) => /^(https?:\/\/|\/)/.test(String(options || '').trim()
  * @returns {Promise<Array<{value: string, label: string, description: string}>>}
  */
 async function loadOptions(url) {
-  const resp = await fetch(sheetUrl(url));
+  const src = sheetUrl(url);
+  const resp = await fetch(src);
   if (!resp.ok) throw new Error(`${resp.status}`);
-  const { data = [] } = await resp.json();
+  const json = await resp.json();
+  if (json.metadata?.schemaName === 'collection') return collectionOptions(json, src);
+  const { data = [] } = json;
   return data.map((row) => {
     const value = row.value || row.id || row.option || row.name;
     return value && { value, label: row.option || row.name || value, description: row.description || '' };

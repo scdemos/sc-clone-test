@@ -43,7 +43,7 @@
       <h2>{{title}}</h2>
       {{#intro}}<p>{{intro}}</p>{{/intro}}
       <div class="cards features">
-        {{#items}}<div><div><h3>{{title}}</h3><p>{{text}}{{#link}} <a href="{{url}}">{{label}}</a>{{/link}}</p></div></div>{{/items}}
+        {{#items}}<div><div>{{#title}}<h3>{{title}}</h3>{{/title}}<p>{{text}}{{#link}} <a href="{{url}}">{{label}}</a>{{/link}}</p></div></div>{{/items}}
       </div>
     </div>
     {{/highlights}}

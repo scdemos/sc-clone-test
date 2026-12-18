@@ -13,7 +13,7 @@
   border: 0;
   color: var(--color-text-strong);
   font-size: var(--step-4);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
   line-height: 1.15;
   letter-spacing: var(--tracking-snug);
   text-wrap: balance;
@@ -62,7 +62,7 @@
   border-radius: 50%;
   background: var(--color-accent-fill);
   color: var(--color-on-accent);
-  font-weight: var(--weight-black);
+  font-weight: var(--weight-display);
 }
 
 .quote .quote-avatar img {
