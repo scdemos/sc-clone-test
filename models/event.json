@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event",
+  "description": "An event at a Frescopa House or online. One document per event, in /<lang>/events/.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Event",
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "title": "Type",
+          "enum": [
+            "Member event",
+            "Workshop",
+            "Masterclass",
+            "Talk",
+            "Open House"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "title": "Date",
+          "format": "date"
+        },
+        "time": {
+          "type": "string",
+          "title": "Start time",
+          "format": "time",
+          "description": "Local time at the House"
+        },
+        "endTime": {
+          "type": "string",
+          "title": "End time",
+          "format": "time"
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "pattern": "^/[a-z]{2}/locations/[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Where this happens, like /en/locations/new-york. Leave empty for online events."
+        },
+        "online": {
+          "type": "boolean",
+          "title": "Online event",
+          "default": false
+        },
+        "price": {
+          "type": "string",
+          "title": "Price or availability",
+          "maxLength": 40,
+          "description": "Like Free, Circle members or 12 spots left"
+        },
+        "summary": {
+          "type": "string",
+          "title": "Summary",
+          "x-semantic-type": "long-text",
+          "maxLength": 240,
+          "description": "Shown in event lists"
+        },
+        "image": {
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Image",
+          "description": "Add alt text that describes the image for people who can't see it"
+        },
+        "details": {
+          "type": "string",
+          "title": "Details",
+          "x-semantic-type": "rich-text"
+        },
+        "cta": {
+          "$ref": "#/$defs/Link",
+          "title": "Booking button"
+        },
+        "agenda": {
+          "type": "array",
+          "title": "Agenda",
+          "items": {
+            "type": "object",
+            "title": "Agenda item",
+            "properties": {
+              "time": {
+                "type": "string",
+                "title": "Time",
+                "format": "time"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title",
+                "maxLength": 80
+              },
+              "text": {
+                "type": "string",
+                "title": "Description",
+                "x-semantic-type": "long-text",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "title"
+            ]
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "title": "Hosts",
+          "items": {
+            "type": "object",
+            "title": "Host",
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "maxLength": 60
+              },
+              "role": {
+                "type": "string",
+                "title": "Role",
+                "maxLength": 60
+              },
+              "image": {
+                "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+                "title": "Photo",
+                "description": "Add alt text that describes the image for people who can't see it"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "goodToKnow": {
+          "type": "array",
+          "title": "Good to know",
+          "items": {
+            "type": "string",
+            "title": "Note",
+            "maxLength": 200
+          }
+        }
+      },
+      "required": [
+        "title",
+        "type",
+        "date",
+        "summary"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    }
+  }
+}

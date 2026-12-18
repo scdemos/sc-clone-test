@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Membership program",
+  "description": "The whole Frescopa Circle program in one document: tiers with prices and perks, how points work and the benefit comparison.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Membership program",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Program name",
+          "maxLength": 40
+        },
+        "currencySymbol": {
+          "type": "string",
+          "title": "Currency symbol",
+          "maxLength": 4,
+          "default": "$",
+          "description": "Shown before prices, like $ or €"
+        },
+        "tagline": {
+          "type": "string",
+          "title": "Tagline",
+          "maxLength": 120
+        },
+        "lead": {
+          "type": "string",
+          "title": "Lead paragraph",
+          "maxLength": 300,
+          "description": "Opening paragraph under the tagline"
+        },
+        "joinCta": {
+          "$ref": "#/$defs/Link",
+          "title": "Join button"
+        },
+        "tiersTitle": {
+          "type": "string",
+          "title": "Tiers heading",
+          "maxLength": 80
+        },
+        "tiersIntro": {
+          "type": "string",
+          "title": "Tiers introduction",
+          "x-semantic-type": "long-text",
+          "maxLength": 300
+        },
+        "tiers": {
+          "type": "array",
+          "title": "Tiers",
+          "items": {
+            "type": "object",
+            "title": "Tier",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "ID",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Like plus. Used in links and by the app."
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "maxLength": 40
+              },
+              "badge": {
+                "type": "string",
+                "title": "Badge",
+                "maxLength": 30,
+                "description": "Like Most chosen"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary",
+                "x-semantic-type": "long-text",
+                "maxLength": 200
+              },
+              "price": {
+                "type": "object",
+                "title": "Price",
+                "properties": {
+                  "monthly": {
+                    "type": "number",
+                    "title": "Per month",
+                    "minimum": 0
+                  },
+                  "yearly": {
+                    "type": "number",
+                    "title": "Per year",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "title": "Currency",
+                    "default": "USD",
+                    "description": "ISO code, like USD or EUR",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "required": [
+                  "monthly"
+                ]
+              },
+              "pointsPerDollar": {
+                "type": "integer",
+                "title": "Velo points per $1",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "perks": {
+                "type": "array",
+                "title": "Perks",
+                "items": {
+                  "type": "string",
+                  "title": "Perk",
+                  "maxLength": 80
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "cta": {
+                "$ref": "#/$defs/Link",
+                "title": "Button"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "price",
+              "perks"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "points": {
+          "type": "object",
+          "title": "How points work",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "title": "Eyebrow",
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "title": "Heading",
+              "maxLength": 80
+            },
+            "intro": {
+              "type": "string",
+              "title": "Introduction",
+              "x-semantic-type": "long-text",
+              "maxLength": 300
+            },
+            "steps": {
+              "type": "array",
+              "title": "Steps",
+              "items": {
+                "type": "object",
+                "title": "Step",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "title": "Title",
+                    "maxLength": 60
+                  },
+                  "text": {
+                    "type": "string",
+                    "title": "Text",
+                    "x-semantic-type": "long-text",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "title",
+                  "text"
+                ]
+              },
+              "maxItems": 4
+            }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "title": "Benefit comparison",
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "Heading",
+              "maxLength": 80
+            },
+            "caption": {
+              "type": "string",
+              "title": "Caption",
+              "maxLength": 160
+            },
+            "rows": {
+              "type": "array",
+              "title": "Benefits",
+              "items": {
+                "type": "object",
+                "title": "Benefit",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "title": "Benefit",
+                    "maxLength": 60
+                  },
+                  "values": {
+                    "type": "array",
+                    "title": "Per tier",
+                    "items": {
+                      "type": "string",
+                      "title": "Value",
+                      "maxLength": 80
+                    },
+                    "description": "One per tier, in tier order"
+                  }
+                },
+                "required": [
+                  "label",
+                  "values"
+                ]
+              }
+            }
+          }
+        },
+        "join": {
+          "type": "object",
+          "title": "Join section",
+          "description": "Closing call to join. Its title becomes the #join-… anchor that join links point to.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "Title",
+              "maxLength": 80
+            },
+            "text": {
+              "type": "string",
+              "title": "Text",
+              "maxLength": 300
+            }
+          }
+        }
+      },
+      "required": [
+        "name",
+        "tiers"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    }
+  }
+}

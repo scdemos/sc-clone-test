@@ -1,0 +1,18 @@
+name: Deploy Auth Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/auth/**/*.js'
+      - 'workers/auth/wrangler.toml'
+      - 'workers/shared/**/*.js'
+
+jobs:
+  deploy:
+    # only in scdemos/demo itself: demo repos are copies of it and must never run these
+    if: github.repository == 'scdemos/demo'
+    uses: ./.github/workflows/deploy-worker.yaml
+    secrets: inherit
+    with:
+      working-directory: workers/auth

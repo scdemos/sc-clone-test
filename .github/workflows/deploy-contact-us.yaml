@@ -1,0 +1,17 @@
+name: Deploy Contact Us Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/contact_us/**/*.js'
+      - 'workers/contact_us/wrangler.toml'
+
+jobs:
+  deploy:
+    # only in scdemos/demo itself: demo repos are copies of it and must never run these
+    if: github.repository == 'scdemos/demo'
+    uses: ./.github/workflows/deploy-worker.yaml
+    secrets: inherit
+    with:
+      working-directory: workers/contact_us

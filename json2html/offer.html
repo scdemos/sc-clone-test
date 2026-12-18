@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{title}}</title>
+  <meta name="description" content="{{summary}}">
+  <meta name="breadcrumb-title" content="{{title}}">
+  <meta name="keywords" content="offers, {{#audience}}, {{.}}{{/audience}}">
+  {{#image}}<meta name="image" content="{{src}}">{{/image}}
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    <div>
+      <div class="hero ink">
+        {{#image}}<div><div><picture><img src="{{src}}" alt="{{alt}}"></picture></div></div>{{/image}}
+        <div>
+          <div>
+            <p>{{#eyebrow}}{{eyebrow}}{{/eyebrow}}{{^eyebrow}}{{#badge}}{{label}}{{/badge}}{{/eyebrow}}</p>
+            <h1>{{#headline}}{{headline}}{{/headline}}{{^headline}}{{title}}{{/headline}}</h1>
+            <p>{{#intro}}{{intro}}{{/intro}}{{^intro}}{{summary}}{{/intro}}</p>
+            {{#cta}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/cta}}
+            {{^cta}}{{#destination}}<p><strong><a href="{{destination}}">{{#price}}{{label}} · {{/price}}Get the offer</a></strong></p>{{/destination}}{{/cta}}
+            {{#secondaryCta}}<p><em><a href="{{url}}">{{label}}</a></em></p>{{/secondaryCta}}
+          </div>
+        </div>
+      </div>
+    </div>
+    {{#glance}}
+    <div>
+      <div class="offer-summary">
+        <div><div><h2>{{title}}</h2></div></div>
+        {{#rows}}<div><div>{{label}}</div><div>{{value}}</div></div>{{/rows}}
+        {{#start}}<div><div>start</div><div>{{start}}</div></div>{{/start}}
+        {{#end}}<div><div>end</div><div>{{end}}</div></div>{{/end}}
+      </div>
+    </div>
+    {{/glance}}
+    {{#highlights}}
+    <div>
+      <h2>{{title}}</h2>
+      {{#intro}}<p>{{intro}}</p>{{/intro}}
+      <div class="cards features">
+        {{#items}}<div><div><h3>{{title}}</h3><p>{{text}}{{#link}} <a href="{{url}}">{{label}}</a>{{/link}}</p></div></div>{{/items}}
+      </div>
+    </div>
+    {{/highlights}}
+    {{#comparison}}
+    <div>
+      {{#eyebrow}}<p>{{eyebrow}}</p>{{/eyebrow}}
+      <h2>{{title}}</h2>
+      <div class="table compare">
+        {{#caption}}<div><div>{{caption}}</div></div>{{/caption}}
+        <div><div>Benefit</div>{{#columns}}<div>{{.}}</div>{{/columns}}</div>
+        {{#rows}}<div><div>{{label}}</div>{{#values}}<div>{{.}}</div>{{/values}}</div>{{/rows}}
+      </div>
+      <div class="section-metadata"><div><div>style</div><div>sunken</div></div></div>
+    </div>
+    {{/comparison}}
+    {{#faqs.length}}
+    <div>
+      <h2>Good to know</h2>
+      <div class="faq">
+        {{#faqs}}<div><div>{{question}}</div><div>{{{answer}}}</div></div>{{/faqs}}
+      </div>
+      <div class="section-metadata"><div><div>style</div><div>narrow</div></div></div>
+    </div>
+    {{/faqs.length}}
+    {{#terms}}
+    <div>
+      <p><small>{{terms}}</small></p>
+      <p><em><a href="/en/offers">See all offers</a></em></p>
+      <div class="section-metadata"><div><div>style</div><div>narrow</div></div></div>
+    </div>
+    {{/terms}}
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

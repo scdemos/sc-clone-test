@@ -1,0 +1,619 @@
+/* Demo admin app: site tokens come from /styles/styles.css */
+.admin {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.admin h1 {
+  margin: 0 0 24px;
+}
+
+.admin-status {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+}
+
+.admin-status.error {
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  border: 2px solid var(--color-danger);
+  font-weight: 600;
+}
+
+.admin-card {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 28px 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.admin-card h2 {
+  margin: 0;
+  font-size: var(--step-2);
+}
+
+.admin-card p {
+  margin: 0;
+}
+
+.admin-meta {
+  font-size: var(--step-n1);
+  color: var(--color-text-muted);
+}
+
+.admin-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin button {
+  justify-self: start;
+  padding: 12px 28px;
+  border: 2px solid var(--color-accent-fill);
+  border-radius: 6px;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin button:hover {
+  background: var(--color-accent-fill-hover);
+  border-color: var(--color-accent-fill-hover);
+}
+
+.admin button.danger {
+  border-color: var(--color-danger);
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.admin button.danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+}
+
+.admin button.secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.admin button.small {
+  padding: 6px 14px;
+  font-size: var(--step-n1);
+}
+
+.admin button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.admin button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-log {
+  margin: 4px 0 0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+  list-style: none;
+  font-size: var(--step-n1);
+}
+
+.admin-log li {
+  margin: 4px 0;
+  padding-left: 24px;
+  text-indent: -24px;
+}
+
+.admin-log li::before {
+  content: '\2022';
+  display: inline-block;
+  width: 24px;
+  text-indent: 0;
+  color: var(--color-text-muted);
+}
+
+.admin-log .done::before {
+  content: '\2713';
+  color: var(--color-success);
+}
+
+.admin-log .fail {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.admin-log .fail::before {
+  content: '\2715';
+  color: var(--color-danger);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-n1);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.admin-table td:last-child {
+  text-align: right;
+}
+
+.admin-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 28px 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.admin-dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.admin-dialog form {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-dialog h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.admin-dialog p {
+  margin: 0;
+}
+
+.admin-dialog label {
+  font-size: var(--step-n1);
+  font-weight: 600;
+}
+
+.admin-dialog input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.admin-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.admin-dialog input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.admin-template {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-template[hidden] {
+  display: none;
+}
+
+/* tabs: Dashboard | Demo clones | Backup and reset */
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.admin .admin-tabs button {
+  margin-bottom: -2px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.admin .admin-tabs button:hover {
+  background: var(--color-surface-sunken);
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+.admin .admin-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--color-accent-fill);
+  color: var(--color-text);
+}
+
+.admin .admin-tabs button:disabled {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.admin-count:not(:empty) {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  font-size: var(--step-n1);
+}
+
+.admin-panel {
+  display: grid;
+  gap: 16px;
+  padding: 24px 0 0;
+}
+
+.admin-panel[hidden] {
+  display: none;
+}
+
+.admin-panel > p {
+  margin: 0;
+}
+
+.admin-summary {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+}
+
+.admin-summary p {
+  margin: 0;
+}
+
+.admin-template select,
+.admin-filter-input {
+  padding: 8px 12px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.admin-template select:disabled {
+  opacity: 0.6;
+}
+
+.admin-actions {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-actions .admin-card {
+  align-content: start;
+  margin: 0;
+  padding: 24px;
+}
+
+.admin-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin details {
+  font-size: var(--step-n1);
+  color: var(--color-text-muted);
+}
+
+.admin details summary {
+  cursor: pointer;
+}
+
+.admin details p {
+  margin: 8px 0 0;
+}
+
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-filter label {
+  font-weight: 600;
+}
+
+.admin-filter-input {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+@media (width >= 900px) {
+  .admin-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- dashboard ---------- */
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.dash-stat {
+  padding: 20px 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.admin .dash-stat p {
+  margin: 0;
+}
+
+.dash-stat-value {
+  font-size: var(--step-4, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-text-strong);
+}
+
+.dash-stat-label {
+  font-weight: 600;
+}
+
+.dash-stat-note {
+  font-size: var(--step-n1);
+  color: var(--color-text-muted);
+}
+
+.dash-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.dash-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.dash-card h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.admin .dash-card p {
+  margin: 0;
+}
+
+.dash-weeks {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.dash-axis {
+  font-size: 13px;
+  fill: var(--color-text-muted);
+  text-anchor: middle;
+}
+
+.dash-baseline {
+  stroke: var(--color-border-strong);
+}
+
+.dash-bars,
+.dash-legend,
+.dash-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) 1fr 2.5rem;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--step-n1);
+}
+
+.dash-scroll {
+  max-height: 17rem;
+  overflow-y: auto;
+  padding-right: 8px;
+  overscroll-behavior: contain;
+}
+
+.dash-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-bar {
+  display: block;
+  width: var(--share);
+  min-width: 4px;
+  height: 12px;
+  border-radius: 6px;
+  background: currentcolor;
+}
+
+.dash-bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-legend {
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 16px;
+  font-size: var(--step-n1);
+}
+
+.dash-legend li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dash-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentcolor;
+}
+
+.dash-list li {
+  font-size: var(--step-n1);
+}
+
+/* template series: bars, legend swatches and the weekly chart */
+.dash-series-0 {
+  color: var(--color-accent);
+  fill: var(--color-accent);
+}
+
+.dash-series-1 {
+  color: var(--ink-700);
+  fill: var(--ink-700);
+}
+
+.dash-series-2 {
+  color: var(--stone-400);
+  fill: var(--stone-400);
+}
+
+.dash-series-3 {
+  color: var(--flame-400);
+  fill: var(--flame-400);
+}
+
+.dash-series-4 {
+  color: var(--stone-300);
+  fill: var(--stone-300);
+}
+
+@media (width >= 600px) {
+  .dash-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (width >= 900px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dash-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- sharing a demo (Demo clones) ---------- */
+.admin-row-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.admin-table .admin-share-row td {
+  text-align: left;
+  background: var(--color-surface-sunken);
+}
+
+.admin-share {
+  display: grid;
+  gap: 12px;
+  padding: 8px 4px;
+}
+
+.admin .admin-share h3 {
+  margin: 0;
+  font-size: var(--step-0, 1rem);
+}
+
+.admin-share-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin .admin-share-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.admin .admin-share-list li > :last-child {
+  margin-left: auto;
+}
+
+.admin-share-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.admin .admin-share-form p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.admin .admin-share-form label {
+  font-size: var(--step-n1);
+  font-weight: 600;
+}
+
+.admin .admin-share-form input,
+.admin .admin-share-form select {
+  min-width: 12rem;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.admin .admin-share-button.is-shared {
+  border-color: var(--color-accent-fill);
+  font-weight: 600;
+}

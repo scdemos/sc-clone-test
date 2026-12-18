@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{title}}</title>
+  <meta name="description" content="{{teaser}}">
+  <meta name="author" content="{{author.name}}">
+  <meta name="date" content="{{date}}">
+  <meta name="keywords" content="{{#tags}}{{.}}, {{/tags}}Stories">
+  <meta name="template" content="article">
+  {{#image}}<meta name="image" content="{{src}}">{{/image}}
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    <div>
+      <div class="hero">
+        <div>
+          <div>
+            <p>{{category}}{{#readingTime}} · {{readingTime}} min read{{/readingTime}}</p>
+            <h1>{{title}}</h1>
+            <p>{{teaser}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {{#image}}
+    <div>
+      <picture><img src="{{src}}" alt="{{alt}}"></picture>
+      {{#caption}}<p><em>{{caption}}</em></p>{{/caption}}
+      <div class="section-metadata"><div><div>style</div><div>cover, tight</div></div></div>
+    </div>
+    {{/image}}
+    <div>
+      {{{body}}}
+      {{#cta}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/cta}}
+      <div class="section-metadata"><div><div>style</div><div>prose</div></div></div>
+    </div>
+    {{#video}}
+    <div>
+      <div class="embed"><div><div><p><a href="{{video}}">{{video}}</a></p></div></div></div>
+      <div class="section-metadata"><div><div>style</div><div>narrow</div></div></div>
+    </div>
+    {{/video}}
+    <div>
+      <h2>Keep reading</h2>
+      <p><a href="/en/stories">All stories</a></p>
+      <div class="catalog"><div><div>source</div><div><a href="/en/data/collections/stories">/en/data/collections/stories</a></div></div><div><div>limit</div><div>3</div></div></div>
+      <div class="section-metadata"><div><div>style</div><div>sunken</div></div></div>
+    </div>
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

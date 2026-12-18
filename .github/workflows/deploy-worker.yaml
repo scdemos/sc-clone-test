@@ -1,0 +1,33 @@
+name: Deploy Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      working-directory:
+        required: true
+        type: string
+        description: Worker directory to deploy (e.g. workers/contact_us)
+  workflow_call:
+    inputs:
+      working-directory:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    # only in scdemos/demo itself: demo repos are copies of it and must never run these
+    if: github.repository == 'scdemos/demo'
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install worker dependencies (if any)
+        working-directory: ${{ inputs.working-directory }}
+        run: '[ -f package.json ] && npm install || echo "no package.json, skipping"'
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ac7ee4615628005dc5ba0a22f0aae2a6
+          workingDirectory: ${{ inputs.working-directory }}
+          wranglerVersion: "4.131.2"

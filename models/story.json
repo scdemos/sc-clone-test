@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story",
+  "description": "A Frescopa Journal story. One document per story, in /<lang>/stories/.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Story",
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "title": "Category",
+          "enum": [
+            "Cover story",
+            "Living",
+            "Places",
+            "Members",
+            "Craft",
+            "Guide",
+            "Inspiration"
+          ]
+        },
+        "teaser": {
+          "type": "string",
+          "title": "Teaser",
+          "x-semantic-type": "long-text",
+          "maxLength": 220,
+          "description": "Shown on story cards and in search results"
+        },
+        "date": {
+          "type": "string",
+          "title": "Published",
+          "format": "date"
+        },
+        "readingTime": {
+          "type": "integer",
+          "title": "Reading time (minutes)",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "author": {
+          "type": "object",
+          "title": "Author",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "maxLength": 60
+            },
+            "role": {
+              "type": "string",
+              "title": "Role",
+              "maxLength": 60
+            }
+          }
+        },
+        "image": {
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Cover image",
+          "required": [
+            "alt"
+          ],
+          "description": "Add alt text that describes the image for people who can't see it"
+        },
+        "caption": {
+          "type": "string",
+          "title": "Cover caption",
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "title": "Story",
+          "x-semantic-type": "rich-text"
+        },
+        "video": {
+          "type": "string",
+          "title": "Video",
+          "pattern": "^https://",
+          "description": "YouTube or Vimeo link shown after the story"
+        },
+        "cta": {
+          "$ref": "#/$defs/Link",
+          "title": "Button after the story"
+        },
+        "tags": {
+          "type": "array",
+          "title": "Tags",
+          "items": {
+            "type": "string",
+            "title": "Tag",
+            "maxLength": 30
+          },
+          "description": "Used to suggest related stories"
+        },
+        "related": {
+          "type": "array",
+          "title": "Related stories",
+          "items": {
+            "type": "string",
+            "title": "Story",
+            "pattern": "^/[a-z]{2}/stories/[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Like /en/stories/made-to-last"
+          },
+          "maxItems": 3,
+          "description": "Leave empty to suggest stories with the same tags"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "teaser",
+        "date",
+        "image",
+        "body"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    }
+  }
+}

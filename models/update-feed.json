@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Update feed",
+  "description": "A dated list of announcements, newest first, in one document. Used by the What's new page and the app.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Update feed",
+      "properties": {
+        "page": {
+          "type": "object",
+          "title": "Web page header",
+          "description": "Top of the web page that shows this content. The app ignores it.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "title": "Eyebrow",
+              "maxLength": 60
+            },
+            "headline": {
+              "type": "string",
+              "title": "Headline",
+              "maxLength": 100
+            },
+            "intro": {
+              "type": "string",
+              "title": "Introduction",
+              "maxLength": 300
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "title": "Heading",
+          "maxLength": 80
+        },
+        "updates": {
+          "type": "array",
+          "title": "Updates",
+          "items": {
+            "type": "object",
+            "title": "Update",
+            "properties": {
+              "date": {
+                "type": "string",
+                "title": "Date",
+                "format": "date"
+              },
+              "category": {
+                "type": "string",
+                "title": "Category",
+                "enum": [
+                  "Membership",
+                  "Product",
+                  "Service",
+                  "Policy",
+                  "Locations",
+                  "App"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "title": "Title",
+                "maxLength": 100
+              },
+              "text": {
+                "type": "string",
+                "title": "Text",
+                "x-semantic-type": "long-text",
+                "maxLength": 400
+              },
+              "link": {
+                "$ref": "#/$defs/Link",
+                "title": "Link"
+              }
+            },
+            "required": [
+              "date",
+              "category",
+              "title"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "updates"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    }
+  }
+}

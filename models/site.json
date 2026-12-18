@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Site profile",
+  "description": "The brand and settings that the website templates, the app and setup scripts share. One document per site, at /<lang>/data/site. Rebranding a demo starts here.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Site profile",
+      "properties": {
+        "brand": {
+          "type": "object",
+          "title": "Brand",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Brand name",
+              "maxLength": 60,
+              "description": "As customers say it, like Frescopa"
+            },
+            "tagline": {
+              "type": "string",
+              "title": "Tagline",
+              "maxLength": 120
+            },
+            "organizer": {
+              "type": "string",
+              "title": "Legal or organizer name",
+              "maxLength": 80,
+              "description": "Used in structured data, like Frescopa Inc."
+            },
+            "logo": {
+              "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+              "title": "Logo"
+            },
+            "url": {
+              "type": "string",
+              "title": "Website",
+              "maxLength": 120,
+              "pattern": "^https://"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "title": "Locale",
+          "maxLength": 10,
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "default": "en-US",
+          "description": "For dates and prices, like en-US or de-DE"
+        },
+        "currency": {
+          "type": "string",
+          "title": "Currency",
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$",
+          "default": "USD",
+          "description": "ISO code, like USD or EUR"
+        },
+        "contact": {
+          "$ref": "#/$defs/Link",
+          "title": "Contact link"
+        },
+        "features": {
+          "type": "object",
+          "title": "Features",
+          "properties": {
+            "loyalty": {
+              "type": "boolean",
+              "title": "Loyalty program",
+              "description": "Show membership tiers and points (the membership document)",
+              "default": true
+            },
+            "events": {
+              "type": "boolean",
+              "title": "Events",
+              "default": true
+            }
+          }
+        },
+        "types": {
+          "type": "array",
+          "title": "Content types",
+          "description": "The entry types this site has. Each is a folder of entries with a page per entry.",
+          "items": {
+            "type": "object",
+            "title": "Content type",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Schema",
+                "maxLength": 30,
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "The schema name, like location"
+              },
+              "folder": {
+                "type": "string",
+                "title": "Folder",
+                "maxLength": 30,
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "Where entries live and their pages appear, like locations for /en/locations/<slug>"
+              },
+              "label": {
+                "type": "string",
+                "title": "Name",
+                "maxLength": 40,
+                "description": "One item, like House or Hotel"
+              },
+              "labelPlural": {
+                "type": "string",
+                "title": "Plural",
+                "maxLength": 40,
+                "description": "Like Houses or Hotels"
+              }
+            },
+            "required": [
+              "id",
+              "folder",
+              "label"
+            ]
+          }
+        },
+        "app": {
+          "type": "object",
+          "title": "App",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "App name",
+              "maxLength": 40
+            },
+            "theme": {
+              "type": "object",
+              "title": "Colours",
+              "properties": {
+                "accent": {
+                  "type": "string",
+                  "title": "Accent",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                },
+                "highlight": {
+                  "type": "string",
+                  "title": "Highlight",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                },
+                "background": {
+                  "type": "string",
+                  "title": "Background",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                },
+                "surface": {
+                  "type": "string",
+                  "title": "Cards",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                },
+                "text": {
+                  "type": "string",
+                  "title": "Text",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                },
+                "muted": {
+                  "type": "string",
+                  "title": "Muted text",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Hex colour, like #f0703c"
+                }
+              }
+            },
+            "font": {
+              "type": "object",
+              "title": "Font",
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "title": "Family",
+                  "maxLength": 60,
+                  "description": "CSS font family, like Montserrat"
+                },
+                "url": {
+                  "type": "string",
+                  "title": "Stylesheet",
+                  "maxLength": 200,
+                  "pattern": "^https://",
+                  "description": "Like a Google Fonts CSS link"
+                }
+              }
+            },
+            "tabs": {
+              "type": "array",
+              "title": "Tabs",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "title": "Tab",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "title": "Id",
+                    "maxLength": 20,
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "title": "Label",
+                    "maxLength": 20
+                  },
+                  "icon": {
+                    "type": "string",
+                    "title": "Icon",
+                    "maxLength": 20,
+                    "enum": [
+                      "home",
+                      "star",
+                      "clock",
+                      "pin",
+                      "circle",
+                      "bed",
+                      "plate",
+                      "spa",
+                      "bag",
+                      "book"
+                    ]
+                  },
+                  "screen": {
+                    "type": "string",
+                    "title": "Screen",
+                    "maxLength": 80,
+                    "pattern": "^/[a-z]{2}/data/app/[a-z0-9-]+$",
+                    "description": "The screen document, like /en/data/app/home"
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "screen"
+                ]
+              }
+            },
+            "labels": {
+              "type": "array",
+              "title": "Labels",
+              "description": "Text the app shows, by key (back, loading, whatsOn…)",
+              "items": {
+                "type": "object",
+                "title": "Label",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "title": "Key",
+                    "maxLength": 40,
+                    "pattern": "^[a-zA-Z]+$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "title": "Text",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "key",
+                  "text"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "brand",
+        "types"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offer",
+  "description": "A time-limited offer. One document per offer, in /<lang>/offers/. Everything on the offer page lives in this one document.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Offer",
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Name",
+          "maxLength": 60,
+          "description": "Short name used on cards, like Member Week"
+        },
+        "eyebrow": {
+          "type": "string",
+          "title": "Eyebrow",
+          "maxLength": 60,
+          "description": "Small line above the headline, like Members only · Dec 3–9"
+        },
+        "headline": {
+          "type": "string",
+          "title": "Headline",
+          "maxLength": 80,
+          "description": "Page headline. Leave empty to use the name."
+        },
+        "summary": {
+          "type": "string",
+          "title": "Summary",
+          "x-semantic-type": "long-text",
+          "maxLength": 240,
+          "description": "Shown on offer cards"
+        },
+        "intro": {
+          "type": "string",
+          "title": "Introduction",
+          "x-semantic-type": "long-text",
+          "maxLength": 400,
+          "description": "Opening paragraph of the offer page"
+        },
+        "audience": {
+          "type": "array",
+          "title": "Who it's for",
+          "items": {
+            "type": "string",
+            "title": "Audience",
+            "enum": [
+              "New to Frescopa",
+              "Circle members",
+              "Business"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "start": {
+          "type": "string",
+          "title": "Starts",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "title": "Ends",
+          "format": "date-time"
+        },
+        "featured": {
+          "type": "boolean",
+          "title": "Featured",
+          "default": false,
+          "description": "Featured offers lead the offers page and the app"
+        },
+        "markets": {
+          "type": "array",
+          "title": "Markets",
+          "items": {
+            "type": "string",
+            "title": "Market",
+            "enum": [
+              "en-us",
+              "de-de"
+            ]
+          },
+          "description": "Where the offer applies"
+        },
+        "badge": {
+          "type": "object",
+          "title": "Badge",
+          "properties": {
+            "label": {
+              "type": "string",
+              "title": "Label",
+              "maxLength": 24,
+              "description": "Like Ends Dec 31"
+            },
+            "style": {
+              "type": "string",
+              "title": "Style",
+              "enum": [
+                "default",
+                "accent"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "price": {
+          "type": "object",
+          "title": "Price",
+          "properties": {
+            "label": {
+              "type": "string",
+              "title": "Price label",
+              "maxLength": 30,
+              "description": "As shown, like $24.50 or Up to 30% off"
+            },
+            "amount": {
+              "type": "number",
+              "title": "Amount",
+              "minimum": 0
+            },
+            "period": {
+              "type": "string",
+              "title": "Period",
+              "enum": [
+                "one-time",
+                "month",
+                "year"
+              ],
+              "default": "one-time"
+            },
+            "currency": {
+              "type": "string",
+              "title": "Currency",
+              "enum": [
+                "USD",
+                "EUR"
+              ],
+              "default": "USD"
+            }
+          }
+        },
+        "image": {
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Image",
+          "description": "Add alt text that describes the image for people who can't see it"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Card link",
+          "pattern": "^/",
+          "description": "Where offer cards link. Leave empty to use this offer's own page."
+        },
+        "cta": {
+          "$ref": "#/$defs/Link",
+          "title": "Main button"
+        },
+        "secondaryCta": {
+          "$ref": "#/$defs/Link",
+          "title": "Second button"
+        },
+        "glance": {
+          "type": "object",
+          "title": "At a glance",
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "Heading",
+              "maxLength": 60
+            },
+            "rows": {
+              "type": "array",
+              "title": "Rows",
+              "items": {
+                "type": "object",
+                "title": "Row",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "title": "Label",
+                    "maxLength": 40
+                  },
+                  "value": {
+                    "type": "string",
+                    "title": "Value",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        "highlights": {
+          "type": "object",
+          "title": "Highlights",
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "Heading",
+              "maxLength": 80
+            },
+            "intro": {
+              "type": "string",
+              "title": "Introduction",
+              "x-semantic-type": "long-text",
+              "maxLength": 300
+            },
+            "items": {
+              "type": "array",
+              "title": "Items",
+              "items": {
+                "type": "object",
+                "title": "Highlight",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "title": "Title",
+                    "maxLength": 60
+                  },
+                  "text": {
+                    "type": "string",
+                    "title": "Text",
+                    "x-semantic-type": "long-text",
+                    "maxLength": 300
+                  },
+                  "link": {
+                    "$ref": "#/$defs/Link",
+                    "title": "Link"
+                  }
+                },
+                "required": [
+                  "title",
+                  "text"
+                ]
+              },
+              "maxItems": 6
+            }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "title": "Comparison table",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "title": "Eyebrow",
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "title": "Heading",
+              "maxLength": 80
+            },
+            "caption": {
+              "type": "string",
+              "title": "Caption",
+              "maxLength": 160,
+              "description": "Read by screen readers"
+            },
+            "columns": {
+              "type": "array",
+              "title": "Columns",
+              "items": {
+                "type": "string",
+                "title": "Column",
+                "maxLength": 40
+              },
+              "minItems": 1,
+              "maxItems": 4,
+              "description": "Column headings after the first, like the tier names"
+            },
+            "rows": {
+              "type": "array",
+              "title": "Rows",
+              "items": {
+                "type": "object",
+                "title": "Row",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "title": "Label",
+                    "maxLength": 60
+                  },
+                  "values": {
+                    "type": "array",
+                    "title": "Values",
+                    "items": {
+                      "type": "string",
+                      "title": "Value",
+                      "maxLength": 80
+                    },
+                    "description": "One per column, in the same order"
+                  }
+                },
+                "required": [
+                  "label",
+                  "values"
+                ]
+              }
+            }
+          }
+        },
+        "faqs": {
+          "type": "array",
+          "title": "Questions",
+          "items": {
+            "$ref": "#/$defs/Question"
+          }
+        },
+        "terms": {
+          "type": "string",
+          "title": "Terms",
+          "x-semantic-type": "long-text",
+          "maxLength": 1200
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "audience",
+        "start",
+        "end"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Link": {
+      "type": "object",
+      "title": "Link",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "title": "URL",
+          "pattern": "^(/|https://|mailto:|tel:)",
+          "description": "A site path like /en/booking, or a full https:// link"
+        }
+      }
+    },
+    "Question": {
+      "type": "object",
+      "title": "Question",
+      "properties": {
+        "question": {
+          "type": "string",
+          "title": "Question",
+          "maxLength": 160
+        },
+        "answer": {
+          "type": "string",
+          "title": "Answer",
+          "x-semantic-type": "rich-text"
+        }
+      },
+      "required": [
+        "question",
+        "answer"
+      ]
+    }
+  }
+}

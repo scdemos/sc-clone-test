@@ -1,0 +1,52 @@
+version: 1
+indices:
+  default:
+    target: /query-index.json
+    include:
+      - /**
+    properties:
+      lastModified:
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+        select: none
+      title:
+        value: attribute(el, "content")
+        select: head > meta[property="og:title"]
+      description:
+        value: attribute(el, "content")
+        select: head > meta[name="description"]
+      image:
+        value: match(attribute(el, "content"), "https:\/\/[^/]+(/.*)")
+        select: head > meta[property="og:image"]
+      template:
+        value: attribute(el, "content")
+        select: head > meta[name="template"]
+      author:
+        value: attribute(el, "content")
+        select: head > meta[name="author"]
+      date:
+        value: parseTimestamp(attribute(el, "content"), "YYYY-MM-DDTHH:mm:ss.sssZ")
+        select: head > meta[name="date"]
+      publisheddate:
+        value: attribute(el, "content")
+        select: head > meta[name="publisheddate"]
+      keywords:
+        values:
+          - attribute(el, "content")
+        select: head > meta[name="keywords"]
+      robots:
+        value: attribute(el, "content")
+        select: head > meta[name="robots"]
+      content:
+        value: words(textContent(el), 0, 120)
+        select: main
+    exclude:
+      - "**/drafts/**"
+      - "**/docs/**"
+      - "**/forms/**"
+      - "**/fragments/**"
+      - "**/app/**"
+      - "**/data/**"
+      - "/archive/**"
+      - "/experiments/**"
+      - "/demo-docs/**"
+      - "/.da/**"

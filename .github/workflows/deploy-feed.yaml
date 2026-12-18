@@ -1,0 +1,17 @@
+name: Deploy Feed Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/feed/**/*.js'
+      - 'workers/feed/wrangler.toml'
+
+jobs:
+  deploy:
+    # only in scdemos/demo itself: demo repos are copies of it and must never run these
+    if: github.repository == 'scdemos/demo'
+    uses: ./.github/workflows/deploy-worker.yaml
+    secrets: inherit
+    with:
+      working-directory: workers/feed

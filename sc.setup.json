@@ -1,0 +1,14 @@
+{
+  "description": "How this Structured Content base wires itself up. tools/sc-setup reads this file and the site profile (/<locale>/data/site.json, its content types) to write the JSON2HTML config, overlay, editor routing and page index, then publish and index in order. See STRUCTURED-CONTENT.md.",
+  "version": 1,
+  "locale": "en",
+  "dataFolder": "data",
+  "profile": "/en/data/site",
+  "templates": "/json2html/{id}.html",
+  "pages": [
+    { "path": "/en/membership", "document": "/en/data/membership", "template": "/json2html/membership.html", "feature": "loyalty" },
+    { "path": "/en/support", "document": "/en/data/support-faq", "template": "/json2html/support.html" },
+    { "path": "/en/whats-new", "document": "/en/data/whats-new", "template": "/json2html/whats-new.html" }
+  ],
+  "queryIndex": "tools/sc-setup/query.yaml"
+}

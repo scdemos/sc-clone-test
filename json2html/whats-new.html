@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{#page}}{{headline}}{{/page}}</title>
+  <meta name="description" content="{{#page}}{{intro}}{{/page}}">
+  <meta name="keywords" content="news, updates{{#updates}}, {{category}}{{/updates}}">
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    {{#page}}
+    <div>
+      <div class="hero">
+        <div>
+          <div>
+            <p>{{eyebrow}}</p>
+            <h1>{{headline}}</h1>
+            <p>{{intro}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {{/page}}
+    <div>
+      <div class="timeline">
+        {{#updates}}
+        <div>
+          <div>{{date}}</div>
+          <div>
+            <p>{{category}}</p>
+            <h2>{{title}}</h2>
+            <p>{{text}}</p>
+            {{#link}}<p><a href="{{url}}">{{label}}</a></p>{{/link}}
+          </div>
+        </div>
+        {{/updates}}
+      </div>
+    </div>
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

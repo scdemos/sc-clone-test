@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{name}}, {{city}}</title>
+  <meta name="description" content="{{#summary}}{{summary}}{{/summary}}{{^summary}}{{name}}, {{street}}, {{city}}.{{/summary}}">
+  <meta name="keywords" content="locations, {{city}}, {{region}}{{#country}}, {{country}}{{/country}}{{#keywords}}, {{.}}{{/keywords}}">
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    <div>
+      <div class="hero">
+        <div>
+          <div>
+            <p>{{neighbourhood}} · {{city}}</p>
+            <h1>{{name}}</h1>
+            <p>{{street}}, {{city}}{{#state}}, {{state}}{{/state}} {{postcode}}{{#hours}} · Open {{hours}}{{/hours}}</p>
+            {{#booking}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/booking}}
+            {{#geo}}<p><em><a href="https://www.google.com/maps/search/?api=1&amp;query={{latitude}},{{longitude}}">Get directions</a></em></p>{{/geo}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="columns">
+        <div>
+          <div>
+            <h2>Visit</h2>
+            <p>{{street}}<br>{{city}}{{#state}}, {{state}}{{/state}} {{postcode}}{{#country}}<br>{{country}}{{/country}}</p>{{#phone}}<p><a href="tel:{{phone}}">{{phone}}</a></p>{{/phone}}
+            {{#hours}}<p>Open {{hours}}</p>{{/hours}}
+            {{#directions}}<p>{{directions}}</p>{{/directions}}
+          </div>
+          <div>
+            <h2>Services</h2>
+            <ul>{{#services}}<li>{{.}}</li>{{/services}}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>What’s on here</h2>
+      <div class="events">
+        <div><div>source</div><div><a href="/en/data/collections/events">/en/data/collections/events</a></div></div>
+        <div><div>location</div><div>self</div></div>
+        <div><div>empty</div><div>Nothing scheduled here yet.</div></div>
+      </div>
+      <p><a href="/en/locations">All locations</a></p>
+      <div class="section-metadata"><div><div>style</div><div>sunken</div></div></div>
+    </div>
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

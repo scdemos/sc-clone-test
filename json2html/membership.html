@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{name}}</title>
+  <meta name="description" content="{{lead}}">
+  <meta name="keywords" content="membership, {{name}}{{#tiers}}, {{name}}{{/tiers}}">
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    <div>
+      <div class="hero">
+        <div>
+          <div>
+            <p>{{name}}</p>
+            <h1>{{tagline}}</h1>
+            {{#lead}}<p>{{lead}}</p>{{/lead}}
+            {{#joinCta}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/joinCta}}
+            {{#comparison}}<p><em><a href="#compare-tiers">{{title}}</a></em></p>{{/comparison}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>{{tiersTitle}}</h2>
+      {{#tiersIntro}}<p>{{tiersIntro}}</p>{{/tiersIntro}}
+      <div class="cards tiers">
+        {{#tiers}}
+        <div><div>
+          {{#badge}}<p>{{badge}}</p>{{/badge}}
+          <h3>{{name}}</h3>
+          <p>{{#price.monthly}}<strong>{{currencySymbol}}{{price.monthly}}</strong>/mo{{#price.yearly}} or {{currencySymbol}}{{price.yearly}}/yr{{/price.yearly}}{{/price.monthly}}{{^price.monthly}}<strong>Free</strong>{{/price.monthly}}</p>
+          <p>{{summary}}</p>
+          <ul>{{#perks}}<li>{{.}}</li>{{/perks}}</ul>
+          {{#cta}}{{#badge}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/badge}}{{^badge}}<p><em><a href="{{url}}">{{label}}</a></em></p>{{/badge}}{{/cta}}
+        </div></div>
+        {{/tiers}}
+      </div>
+    </div>
+    {{#points}}
+    <div>
+      {{#eyebrow}}<p>{{eyebrow}}</p>{{/eyebrow}}
+      <h2>{{title}}</h2>
+      {{#intro}}<p>{{intro}}</p>{{/intro}}
+      <div class="steps">
+        {{#steps}}<div><div><h3>{{title}}</h3></div><div>{{text}}</div></div>{{/steps}}
+      </div>
+      <div class="section-metadata"><div><div>style</div><div>sunken</div></div></div>
+    </div>
+    {{/points}}
+    {{#comparison}}
+    <div>
+      <h2>{{title}}</h2>
+      <div class="table compare">
+        {{#caption}}<div><div>{{caption}}</div></div>{{/caption}}
+        <div><div>Benefit</div>{{#tiers}}<div>{{name}}</div>{{/tiers}}</div>
+        {{#rows}}<div><div>{{label}}</div>{{#values}}<div>{{.}}</div>{{/values}}</div>{{/rows}}
+      </div>
+    </div>
+    {{/comparison}}
+    {{#join}}
+    <div>
+      <h2>{{title}}</h2>
+      {{#text}}<p>{{text}}</p>{{/text}}
+      {{#joinCta}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/joinCta}}
+      <div class="section-metadata"><div><div>style</div><div>flame, center</div></div></div>
+    </div>
+    {{/join}}
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {{#data}}
+  <title>{{#page}}{{headline}}{{/page}}</title>
+  <meta name="description" content="{{#page}}{{intro}}{{/page}}">
+  <meta name="keywords" content="support, help, FAQ{{#topics}}, {{title}}{{/topics}}">
+  {{/data}}
+</head>
+<body>
+  <header></header>
+  <main>
+    {{#data}}
+    {{#page}}
+    <div>
+      <div class="hero">
+        <div>
+          <div>
+            <p>{{eyebrow}}</p>
+            <h1>{{headline}}</h1>
+            <p>{{intro}}</p>
+            <p><strong><a href="#frequently-asked-questions">{{title}}</a></strong></p>
+            <p><em><a href="/en/support/contact">Contact us</a></em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {{/page}}
+    <div>
+      <h2>{{title}}</h2>
+      {{#intro}}<p>{{intro}}</p>{{/intro}}
+      {{#topics}}
+      <h3>{{title}}</h3>
+      <div class="faq">
+        {{#questions}}<div><div>{{question}}</div><div>{{{answer}}}</div></div>{{/questions}}
+      </div>
+      {{/topics}}
+      <div class="section-metadata"><div><div>style</div><div>narrow</div></div></div>
+    </div>
+    {{/data}}
+  </main>
+  <footer></footer>
+</body>
+</html>

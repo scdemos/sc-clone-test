@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FAQ set",
+  "description": "Questions and answers grouped into topics, all in one document. Used by the faq block.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "FAQ set",
+      "properties": {
+        "page": {
+          "type": "object",
+          "title": "Web page header",
+          "description": "Top of the web page that shows this content. The app ignores it.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "title": "Eyebrow",
+              "maxLength": 60
+            },
+            "headline": {
+              "type": "string",
+              "title": "Headline",
+              "maxLength": 100
+            },
+            "intro": {
+              "type": "string",
+              "title": "Introduction",
+              "maxLength": 300
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "title": "Heading",
+          "maxLength": 80
+        },
+        "intro": {
+          "type": "string",
+          "title": "Introduction",
+          "x-semantic-type": "long-text",
+          "maxLength": 300
+        },
+        "topics": {
+          "type": "array",
+          "title": "Topics",
+          "items": {
+            "type": "object",
+            "title": "Topic",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "ID",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Short name a page can ask for, like billing"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title",
+                "maxLength": 60
+              },
+              "questions": {
+                "type": "array",
+                "title": "Questions",
+                "items": {
+                  "$ref": "#/$defs/Question"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "questions"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "topics"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Question": {
+      "type": "object",
+      "title": "Question",
+      "properties": {
+        "question": {
+          "type": "string",
+          "title": "Question",
+          "maxLength": 160
+        },
+        "answer": {
+          "type": "string",
+          "title": "Answer",
+          "x-semantic-type": "rich-text"
+        }
+      },
+      "required": [
+        "question",
+        "answer"
+      ]
+    }
+  }
+}

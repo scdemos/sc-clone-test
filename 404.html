@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="script-src 'nonce-aem' 'strict-dynamic' 'unsafe-inline' http: https:; base-uri 'self'; object-src 'none';"
+    move-to-http-header="true"
+  >
+  <title>Page not found</title>
+  <script nonce="aem">
+    window.isErrorPage = true;
+    window.errorCode = '404';
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="breadcrumbs" content="off">
+  <meta name="social-share" content="off">
+  <meta property="og:title" content="Page not found">
+  <script nonce="aem" src="/scripts/scripts.js" type="module"></script>
+  <script nonce="aem" type="module">
+    import { sampleRUM } from '/scripts/aem.js';
+    sampleRUM('404', { source: document.referrer });
+  </script>
+  <link rel="stylesheet" href="/styles/styles.css">
+  <link rel="stylesheet" href="/styles/lazy-styles.css">
+</head>
+
+<body>
+  <header></header>
+  <!-- The text and links come from the /fragments/404 document, the title and "Go back" from
+       the placeholders sheet (page-not-found, go-back): see loadErrorPage in scripts/scripts.js. -->
+  <main class="error" data-back-label="Go back">
+    <div>
+      <svg class="error-code" viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="error-code-fill" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" class="stop-start"/>
+            <stop offset="0.55" class="stop-middle"/>
+            <stop offset="1" class="stop-end"/>
+          </linearGradient>
+        </defs>
+        <text x="60" y="42" text-anchor="middle" fill="url(#error-code-fill)">404</text>
+      </svg>
+    </div>
+  </main>
+  <footer></footer>
+</body>
+
+</html>
