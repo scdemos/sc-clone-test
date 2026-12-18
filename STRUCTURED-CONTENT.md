@@ -77,6 +77,7 @@ Listing pages and the app pick up changes on the next load: they read the JSON d
 
 ## Known limits
 
+- Location detail pages use the entry's optional `data.image` (`src` and `alt`) in the hero and image metadata. Without a source URL, the hero stays text-only. `data.gallery` is not rendered.
 - Image fields are rendered with a path prefix in the Mustache templates, so images must be uploaded to Experience Workspace (relative `./media_…` values). Absolute asset URLs (for example from AEM Assets) would need template changes.
 - JSON-LD is still built in the browser by `scripts/schema.js` from the rendered blocks. Mustache escapes values as HTML, so emitting JSON-LD from the templates needs a JSON-safe escaping approach first.
 - The site is English only; the German pages were archived.

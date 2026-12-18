@@ -5,6 +5,7 @@
   <title>{{name}}, {{city}}</title>
   <meta name="description" content="{{#summary}}{{summary}}{{/summary}}{{^summary}}{{name}}, {{street}}, {{city}}.{{/summary}}">
   <meta name="keywords" content="locations, {{city}}, {{region}}{{#country}}, {{country}}{{/country}}{{#keywords}}, {{.}}{{/keywords}}">
+  {{#image}}{{#src}}<meta name="image" content="{{src}}">{{/src}}{{/image}}
   {{/data}}
 </head>
 <body>
@@ -13,6 +14,7 @@
     {{#data}}
     <div>
       <div class="hero">
+        {{#image}}{{#src}}<div><div><picture><img src="{{src}}" alt="{{alt}}"></picture></div></div>{{/src}}{{/image}}
         <div>
           <div>
             <p>{{neighbourhood}} · {{city}}</p>
