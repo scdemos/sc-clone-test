@@ -317,6 +317,17 @@
   z-index: -1;
 }
 
+.locations .locations-art picture,
+.locations .locations-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.locations .locations-art img {
+  object-fit: cover;
+}
+
 .locations .locations-num {
   position: absolute;
   top: var(--gap-2xs);

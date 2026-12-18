@@ -1,4 +1,4 @@
-import { toClassName } from '../../scripts/aem.js';
+import { createOptimizedPicture, toClassName } from '../../scripts/aem.js';
 import { addSchema } from '../../scripts/schema.js';
 import { createTag, trackInteraction } from '../../scripts/shared.js';
 import { loadRows } from '../../scripts/sc.js';
@@ -34,8 +34,14 @@ function buildField(labelText, control) {
 function buildCard(loc, index, config) {
   const li = createTag('li', { id: `loc-${loc.id}`, class: 'locations-item' });
   const article = createTag('article', { class: 'locations-card', 'aria-labelledby': `loc-${loc.id}-title` });
-  const art = createTag('div', { class: `locations-art art-${toClassName(loc.art || 'rings')}`, 'aria-hidden': 'true' });
-  art.append(createTag('span', { class: 'locations-num' }, String(index + 1)));
+  const art = createTag('div', {
+    class: `locations-art art-${toClassName(loc.art || 'rings')}`,
+    'aria-hidden': loc.image ? null : 'true',
+  });
+  if (loc.image) {
+    art.append(createOptimizedPicture(loc.image, loc.imageAlt || '', false, [{ width: '750' }]));
+  }
+  art.append(createTag('span', { class: 'locations-num', 'aria-hidden': 'true' }, String(index + 1)));
   article.append(art);
   if (loc.hours) {
     const open = config.open ? `${config.open} · ${loc.hours}` : loc.hours;

@@ -31,6 +31,8 @@ The site keeps a few authored pages for what authors want to lay out freely, and
 | `/en/stories` | hero | stories collection |
 | `/en/booking`, `/en/support/contact`, `/en/support/policies` | everything (forms, policies) | none |
 
+Location listing cards display each entry's `data.image.src` with `data.image.alt`, using lazy-loaded, optimized photos. Cards without a photo keep their decorative artwork. Numbered badges still correspond to the map pins; no authoring changes are required.
+
 These pages are rendered entirely from SC by JSON2HTML: every story, event, offer and house, plus `/en/membership` (`/en/data/membership`), `/en/support` (`/en/data/support-faq`) and `/en/whats-new` (`/en/data/whats-new`).
 
 Archived to `/archive/` in Experience Workspace: products, cart and collections (the Edge Commerce story), Studio and its journeys, explore, guides, press, concierge and the membership sub-pages. Links to them were repointed. The commerce code (`scripts/products.js`, `scripts/cart.js`, the cart and product blocks, worker logic) is still in the repo but unused by any page; CloneIt and the CDN worker depend on parts of it.
