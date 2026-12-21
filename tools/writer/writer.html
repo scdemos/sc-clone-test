@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WRITER brand voice</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Scripts and styles only from this site and da.live; network only to da.live, Adobe's admin APIs
+         and api.writer.com. The one inline script is the import map below, allowed by its hash: change it
+         and the hash must change (npm test checks it). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://da.live 'sha256-ULv3vloPFudIaT9IHATtMFsFCdagPJNQM8hwIFl46Ho='; style-src 'self' https://da.live; font-src https://da.live; img-src 'self' https://da.live blob: data:; connect-src 'self' https://da.live https://admin.da.live https://admin.hlx.page https://*.aem.page https://*.aem.live https://api.writer.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <script type="importmap">{ "imports": { "da-lit": "https://da.live/deps/lit/dist/index.js" } }</script>
+    <script src="https://da.live/nx/utils/sdk.js" type="module"></script>
+    <link rel="stylesheet" href="https://da.live/nx2/styles/styles.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/buttons.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/form.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/spinner.css" />
+    <link rel="stylesheet" href="./writer.css" />
+    <script type="module" src="./writer.js"></script>
+  </head>
+  <body>
+    <div id="app" class="ew-shell">
+      <p class="ew-loading">Loading WRITER brand voice…</p>
+    </div>
+    <div id="ew-live" class="ext-sr" role="status" aria-live="polite"></div>
+  </body>
+</html>
