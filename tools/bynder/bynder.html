@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bynder assets</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Scripts and styles only from this site and da.live. Network and images only from Adobe and
+         Bynder portals (*.bynder.com, *.getbynder.com). A custom portal domain must be added to
+         connect-src and img-src (see README). The one inline script is the import map below,
+         allowed by its hash: change it and the hash must change. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://da.live 'sha256-ULv3vloPFudIaT9IHATtMFsFCdagPJNQM8hwIFl46Ho='; style-src 'self' https://da.live; font-src https://da.live; img-src 'self' https://da.live https://*.bynder.com https://*.getbynder.com blob: data:; connect-src 'self' https://da.live https://admin.da.live https://admin.hlx.page https://*.aem.page https://*.aem.live https://*.bynder.com https://*.getbynder.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <script type="importmap">{ "imports": { "da-lit": "https://da.live/deps/lit/dist/index.js" } }</script>
+    <script src="https://da.live/nx/utils/sdk.js" type="module"></script>
+    <link rel="stylesheet" href="https://da.live/nx2/styles/styles.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/buttons.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/form.css" />
+    <link rel="stylesheet" href="https://da.live/nx2/styles/spinner.css" />
+    <link rel="stylesheet" href="./bynder.css" />
+    <script type="module" src="./bynder.js"></script>
+  </head>
+  <body>
+    <div id="app" class="ext-shell">
+      <p class="ext-loading">Loading Bynder assets…</p>
+    </div>
+    <div id="ext-live" class="ext-sr" role="status" aria-live="polite"></div>
+  </body>
+</html>
