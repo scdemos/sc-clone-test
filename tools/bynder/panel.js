@@ -341,7 +341,6 @@ export function mountPanel(root, {
         if (file instanceof File) e.dataTransfer.items.add(file);
         e.dataTransfer.setData('text/uri-list', placed.src);
         e.dataTransfer.setData('text/plain', placed.src);
-        e.dataTransfer.effectAllowed = 'copy';
       } catch { /* the host's own drag session still carries the data */ }
       node.dataset.dbg = `file=${file instanceof File ? `${file.name} ${file.size}B` : 'none'} types=${[...e.dataTransfer.types].join(',')}`;
     });
