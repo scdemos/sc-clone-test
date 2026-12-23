@@ -718,20 +718,23 @@ button.button.secondary::after {
   content: none;
 }
 
+/* hover inverts, as on fourseasons.com: solid turns outline, outline turns solid */
 a.button.primary:any-link:hover,
 button.button.primary:hover {
-  --btn-bg: var(--color-accent-fill-hover);
+  --btn-bg: transparent;
+  --btn-fg: var(--color-accent-fill);
+  --btn-border: var(--color-accent-fill);
 
   color: var(--btn-fg);
-  transform: translateY(-1px);
 }
 
 a.button.secondary:any-link:hover,
 button.button.secondary:hover {
+  --btn-bg: var(--color-text-strong);
+  --btn-fg: var(--color-bg);
   --btn-border: var(--color-text-strong);
 
   color: var(--btn-fg);
-  transform: translateY(-1px);
 }
 
 a.button[aria-disabled='true'],
