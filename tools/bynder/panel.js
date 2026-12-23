@@ -18,6 +18,7 @@ import {
 const PAGE_SIZE = 24;
 const DEBOUNCE_MS = 300;
 const TABS = ['browse', 'settings'];
+const NATIVE_ONLY = true; // temporary experiment
 // Same wording as ew-image-studio for the host's replace and drag results.
 const REPLACE_ERRORS = {
   unsupported: 'This version of Workspace can\'t replace images from a panel. Insert the new image, then delete the old one.',
@@ -341,12 +342,14 @@ export function mountPanel(root, {
         if (file instanceof File) e.dataTransfer.items.add(file);
         e.dataTransfer.setData('text/uri-list', placed.src);
         e.dataTransfer.setData('text/plain', placed.src);
+        e.dataTransfer.setData('text/html', placed.html);
       } catch { /* the host's own drag session still carries the data */ }
       node.dataset.dbg = `file=${file instanceof File ? `${file.name} ${file.size}B` : 'none'} types=${[...e.dataTransfer.types].join(',')}`;
     });
     node.addEventListener('dragend', (e) => {
-      toast(`DEBUG drop=${e.dataTransfer.dropEffect} ${node.dataset.dbg}`);
+      toast(`DEBUG native-only drop=${e.dataTransfer.dropEffect} ${node.dataset.dbg}`);
     });
+    if (NATIVE_ONLY) return; // experiment: skip the host's own drag session
     let placedOnDrag = null;
     actions.makeDraggable({
       element: node,
