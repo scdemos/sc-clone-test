@@ -18,7 +18,6 @@ import {
 const PAGE_SIZE = 24;
 const DEBOUNCE_MS = 300;
 const TABS = ['browse', 'settings'];
-const NATIVE_ONLY = true; // temporary experiment
 // Same wording as ew-image-studio for the host's replace and drag results.
 const REPLACE_ERRORS = {
   unsupported: 'This version of Workspace can\'t replace images from a panel. Insert the new image, then delete the old one.',
@@ -294,21 +293,6 @@ export function mountPanel(root, {
   }
 
   /** Lets `node` be dragged onto the page as the asset's <img>. getData must stay synchronous. */
-  const dragFiles = new Map(); // image URL -> File (or the pending fetch)
-
-  function prefetchFile(src) {
-    if (!src || dragFiles.has(src)) return;
-    dragFiles.set(src, null);
-    fetch(src, { credentials: 'omit' })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(res.status))))
-      .then((blob) => {
-        const last = decodeURIComponent(new URL(src).pathname.split('/').pop() || 'image');
-        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-        dragFiles.set(src, new File([blob], /\.\w{2,4}$/.test(last) ? last : `${last}.${ext}`, { type: blob.type }));
-      })
-      .catch(() => dragFiles.delete(src)); // cross-origin without CORS: only the URL is dragged
-  }
-
   function draggable(node, getPlacement, group) {
     if (!caps.drag) {
       if (embedded) return;
@@ -331,45 +315,12 @@ export function mountPanel(root, {
     });
     node.addEventListener('pointercancel', settle);
     node.addEventListener('dragend', settle);
-    // Form image fields (unlike the canvas) only accept a real file drop. Prefetch the image on
-    // hover so dragstart, which must be synchronous, can attach it as a File.
-    node.setAttribute('draggable', 'true');
-    node.addEventListener('pointerenter', () => prefetchFile(getPlacement().src));
-    node.addEventListener('dragstart', (e) => {
-      const placed = getPlacement();
-      const file = dragFiles.get(placed.src);
-      try {
-        if (file instanceof File) e.dataTransfer.items.add(file);
-        e.dataTransfer.setData('text/uri-list', placed.src);
-        e.dataTransfer.setData('text/plain', placed.src);
-        e.dataTransfer.setData('text/html', placed.html);
-      } catch { /* the host's own drag session still carries the data */ }
-      node.dataset.dbg = `file=${file instanceof File ? `${file.name} ${file.size}B` : 'none'} types=${[...e.dataTransfer.types].join(',')}`;
-      node.dataset.t0 = String(Math.round(performance.now()));
-      node.dataset.x0 = `${e.screenX},${e.screenY}`;
-      node.dataset.moves = '0';
-    });
-    node.addEventListener('drag', () => { node.dataset.moves = String(Number(node.dataset.moves) + 1); });
-    node.addEventListener('dragend', (e) => {
-      const ms = Math.round(performance.now()) - Number(node.dataset.t0);
-      toast(`DEBUG native-only drop=${e.dataTransfer.dropEffect} ms=${ms} dragEvents=${node.dataset.moves} start=${node.dataset.x0} end=${e.screenX},${e.screenY} inDom=${node.isConnected} ${node.dataset.dbg}`);
-    });
-    if (NATIVE_ONLY) return; // experiment: skip the host's own drag session
     let placedOnDrag = null;
     actions.makeDraggable({
       element: node,
       getData: () => {
         placedOnDrag = getPlacement();
-        // Structured-form image fields (unlike the rich-text canvas) often read the plain URL
-        // instead of the <img> markup, the way a browser fills dataTransfer when you drag a real
-        // on-page <img>. Send both so either kind of drop target can use it.
-        return {
-          data: {
-            'text/html': placedOnDrag.html,
-            'text/uri-list': placedOnDrag.src,
-            'text/plain': placedOnDrag.src,
-          },
-        };
+        return { data: { 'text/html': placedOnDrag.html } };
       },
       onResult: ({ ok, error } = {}) => {
         settle();
