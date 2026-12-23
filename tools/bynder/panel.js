@@ -293,6 +293,21 @@ export function mountPanel(root, {
   }
 
   /** Lets `node` be dragged onto the page as the asset's <img>. getData must stay synchronous. */
+  const dragFiles = new Map(); // image URL -> File (or the pending fetch)
+
+  function prefetchFile(src) {
+    if (!src || dragFiles.has(src)) return;
+    dragFiles.set(src, null);
+    fetch(src, { credentials: 'omit' })
+      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(res.status))))
+      .then((blob) => {
+        const last = decodeURIComponent(new URL(src).pathname.split('/').pop() || 'image');
+        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        dragFiles.set(src, new File([blob], /\.\w{2,4}$/.test(last) ? last : `${last}.${ext}`, { type: blob.type }));
+      })
+      .catch(() => dragFiles.delete(src)); // cross-origin without CORS: only the URL is dragged
+  }
+
   function draggable(node, getPlacement, group) {
     if (!caps.drag) {
       if (embedded) return;
@@ -315,6 +330,20 @@ export function mountPanel(root, {
     });
     node.addEventListener('pointercancel', settle);
     node.addEventListener('dragend', settle);
+    // Form image fields (unlike the canvas) only accept a real file drop. Prefetch the image on
+    // hover so dragstart, which must be synchronous, can attach it as a File.
+    node.setAttribute('draggable', 'true');
+    node.addEventListener('pointerenter', () => prefetchFile(getPlacement().src));
+    node.addEventListener('dragstart', (e) => {
+      const placed = getPlacement();
+      const file = dragFiles.get(placed.src);
+      try {
+        if (file instanceof File) e.dataTransfer.items.add(file);
+        e.dataTransfer.setData('text/uri-list', placed.src);
+        e.dataTransfer.setData('text/plain', placed.src);
+        e.dataTransfer.effectAllowed = 'copy';
+      } catch { /* the host's own drag session still carries the data */ }
+    });
     let placedOnDrag = null;
     actions.makeDraggable({
       element: node,
