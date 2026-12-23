@@ -345,9 +345,14 @@ export function mountPanel(root, {
         e.dataTransfer.setData('text/html', placed.html);
       } catch { /* the host's own drag session still carries the data */ }
       node.dataset.dbg = `file=${file instanceof File ? `${file.name} ${file.size}B` : 'none'} types=${[...e.dataTransfer.types].join(',')}`;
+      node.dataset.t0 = String(Math.round(performance.now()));
+      node.dataset.x0 = `${e.screenX},${e.screenY}`;
+      node.dataset.moves = '0';
     });
+    node.addEventListener('drag', () => { node.dataset.moves = String(Number(node.dataset.moves) + 1); });
     node.addEventListener('dragend', (e) => {
-      toast(`DEBUG native-only drop=${e.dataTransfer.dropEffect} ${node.dataset.dbg}`);
+      const ms = Math.round(performance.now()) - Number(node.dataset.t0);
+      toast(`DEBUG native-only drop=${e.dataTransfer.dropEffect} ms=${ms} dragEvents=${node.dataset.moves} start=${node.dataset.x0} end=${e.screenX},${e.screenY} inDom=${node.isConnected} ${node.dataset.dbg}`);
     });
     if (NATIVE_ONLY) return; // experiment: skip the host's own drag session
     let placedOnDrag = null;
