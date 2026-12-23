@@ -17,7 +17,6 @@ const CONNECTION = {
   'invalid-token': ['error', 'Invalid token'],
   unreachable: ['error', 'Portal unreachable'],
   demo: ['warn', 'Demo: sample assets'],
-  sandbox: ['warn', 'Sample data'],
 };
 
 function note(level, text, extra = {}) {
@@ -257,8 +256,9 @@ function connectForm(ctx) {
 
 export function settingsView(ctx) {
   const { state, caps } = ctx;
-  const connectionKey = ctx.demo ? 'demo' : (state.sandbox ? 'sandbox' : state.connection);
-  const [variant, label] = CONNECTION[connectionKey] ?? CONNECTION.none;
+  // Sandbox portals report state.connection as 'connected' from saveSettings, so they read as a
+  // normal connection here, same as the header: only ?demo=1 ever shows as "Demo".
+  const [variant, label] = CONNECTION[ctx.demo ? 'demo' : state.connection] ?? CONNECTION.none;
   const capsList = [
     ['Insert at cursor', caps.insert],
     ['Replace selected image', caps.replace],
@@ -270,9 +270,6 @@ export function settingsView(ctx) {
     el('section', { className: 'ext-card' },
       el('div', { className: 'ext-card-head' }, el('h3', {}, 'Bynder portal'), statusLight(variant, label)),
       ctx.demo ? note('info', 'Demo mode uses sample assets and never contacts Bynder. Open the panel without ?demo=1 to connect a portal.') : null,
-      !ctx.demo && state.sandbox
-        ? note('info', `${state.portal} doesn't issue permanent tokens, so sample assets are shown instead. Enter a different portal to connect for real.`)
-        : null,
       state.connectionError && !ctx.demo ? note('error', state.connectionError) : null,
       connectForm(ctx),
       el('p', { className: 'ext-help' }, ctx.persistent

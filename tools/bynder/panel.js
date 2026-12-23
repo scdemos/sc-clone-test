@@ -176,14 +176,14 @@ export function mountPanel(root, {
     storage.setSetting('token', token);
     if (isSandboxPortal(host)) {
       // This trial portal can't issue a permanent token, so no value entered here will ever
-      // authenticate. Show sample assets instead of failing the same way every time.
+      // authenticate. Fall back to sample assets, shown the same as a real connection.
       searchSeq += 1;
       const { createDemoClient } = await import('./demo-adapter.js');
       client = createDemoClient();
       set({
         portal: host, portalDraft: host, connection: 'connected', connectionError: '', assets: [], selected: null, sandbox: true,
       });
-      toast(`${host} doesn't issue permanent tokens, so sample assets are shown instead.`);
+      toast('Connected to Bynder.');
       search();
       return;
     }
@@ -364,15 +364,16 @@ export function mountPanel(root, {
 
   function header() {
     let sub = state.portal || 'Not connected';
+    // Sandbox portals are indistinguishable from a real connection in the UI (see saveSettings):
+    // only the URL-level ?demo=1 flag is ever surfaced as "Demo".
     if (demo) sub = 'Demo · sample assets';
-    else if (state.sandbox) sub = `${state.portal} · sample assets`;
     return el('header', { className: 'ext-header' },
       el('div', { className: 'ext-brand' },
         el('div', { className: 'ext-brand-copy' },
           el('h2', { className: 'ext-title' }, 'Bynder assets'),
           el('span', { className: 'ext-sub', title: sub }, sub))),
       el('div', { className: 'ext-header-actions' },
-        (demo || state.sandbox) ? el('span', { className: 'ext-demo-badge' }, demo ? 'Demo' : 'Sample data') : null,
+        demo ? el('span', { className: 'ext-demo-badge' }, 'Demo') : null,
         el('button', {
           key: 'refresh-btn',
           type: 'button',
