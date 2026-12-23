@@ -43,7 +43,7 @@
   --flame-700: #000;
   --flame-600: #1f1f1f;
   --flame-500: #2d2d2d;
-  --flame-400: #e6e6e6;
+  --flame-400: #fff;
   --flame-100: #f0f0f0;
   --magenta-600: #1d3446;
   --magenta-500: #27455c;
@@ -169,6 +169,21 @@
   --announce-h: 2.5rem;
   --header-h: 4.5rem;
   --chrome-h: calc(var(--announce-h) + var(--header-h));
+}
+
+/* brand nav opens up to fourseasons.com's 12px / 0.25em / wide gaps where the header has room */
+@media (width >= 1440px) {
+  :root {
+    --brand-nav-size: 0.75rem;
+    --brand-nav-tracking: 0.25em;
+    --brand-nav-padding: 0.5rem;
+  }
+}
+
+@media (width >= 1680px) {
+  :root {
+    --brand-nav-padding: 1rem;
+  }
 }
 
 /* ---- 3. Semantic mappings: light (default) ---- */
