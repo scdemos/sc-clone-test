@@ -1,0 +1,486 @@
+{
+ ":names": [
+  "settings",
+  "site",
+  "devices",
+  "sources",
+  "referrers",
+  "languages",
+  "goals",
+  "scenarios",
+  "pages",
+  "links"
+ ],
+ ":version": 3,
+ ":type": "multi-sheet",
+ "settings": {
+  "total": 2,
+  "limit": 2,
+  "offset": 0,
+  "data": [
+   {
+    "key": "data",
+    "value": "fake"
+   },
+   {
+    "key": "note",
+    "value": "SYNTHETIC DATA for optel-fake.js: not real traffic. data = auto (Optel when a domain key is known, else this sheet), fake or optel."
+   }
+  ]
+ },
+ "site": {
+  "total": 24,
+  "limit": 24,
+  "offset": 0,
+  "data": [
+   {
+    "key": "about",
+    "value": "Four Seasons demo traffic profile: luxury hotel audience, US city properties, home, offers and stories."
+   },
+   {
+    "key": "site",
+    "value": "https://main--sc-clone-test--scdemos.aem.live"
+   },
+   {
+    "key": "industry",
+    "value": "luxury hospitality"
+   },
+   {
+    "key": "audience",
+    "value": "leisure and business travellers, US-led, international"
+   },
+   {
+    "key": "seed",
+    "value": "26"
+   },
+   {
+    "key": "viewsPerDay",
+    "value": "25000"
+   },
+   {
+    "key": "weight",
+    "value": "100"
+   },
+   {
+    "key": "monthFactor",
+    "value": "4"
+   },
+   {
+    "key": "growth",
+    "value": "0"
+   },
+   {
+    "key": "timezoneOffset",
+    "value": "-5"
+   },
+   {
+    "key": "entryShare",
+    "value": "0.53"
+   },
+   {
+    "key": "bots",
+    "value": "0.03"
+   },
+   {
+    "key": "agents",
+    "value": "0.008"
+   },
+   {
+    "key": "engagement",
+    "value": "0.4"
+   },
+   {
+    "key": "glance",
+    "value": "0.34"
+   },
+   {
+    "key": "behaviour",
+    "value": "{\"search\":{\"glance\":0.3,\"engage\":1.55},\"paid-search\":{\"glance\":1.9,\"engage\":0.55},\"paid-social\":{\"glance\":1.35,\"engage\":0.2},\"ai\":{\"glance\":0.55,\"engage\":1.5,\"deep\":1}}"
+   },
+   {
+    "key": "deadClicks",
+    "value": "0.06"
+   },
+   {
+    "key": "formRate",
+    "value": "0.3"
+   },
+   {
+    "key": "submitRate",
+    "value": "0.45"
+   },
+   {
+    "key": "errors",
+    "value": "0.04"
+   },
+   {
+    "key": "missingResources",
+    "value": "0.008"
+   },
+   {
+    "key": "cwv",
+    "value": "{\"lcp\":1100,\"cls\":0.01,\"inp\":70,\"ttfb\":250}"
+   },
+   {
+    "key": "consent",
+    "value": "none"
+   },
+   {
+    "key": "pageLanguage",
+    "value": "en"
+   }
+  ]
+ },
+ "devices": {
+  "total": 5,
+  "limit": 5,
+  "offset": 0,
+  "data": [
+   {
+    "key": "mobile:ios",
+    "share": "0.45"
+   },
+   {
+    "key": "mobile:android",
+    "share": "0.2"
+   },
+   {
+    "key": "desktop:windows",
+    "share": "0.2"
+   },
+   {
+    "key": "desktop:mac",
+    "share": "0.13"
+   },
+   {
+    "key": "desktop:linux",
+    "share": "0.02"
+   }
+  ]
+ },
+ "sources": {
+  "total": 9,
+  "limit": 9,
+  "offset": 0,
+  "data": [
+   {
+    "key": "direct",
+    "share": "0.3"
+   },
+   {
+    "key": "search",
+    "share": "0.27"
+   },
+   {
+    "key": "paid-search",
+    "share": "0.2"
+   },
+   {
+    "key": "paid-social",
+    "share": "0.1"
+   },
+   {
+    "key": "social",
+    "share": "0.04"
+   },
+   {
+    "key": "ai",
+    "share": "0.035"
+   },
+   {
+    "key": "referral",
+    "share": "0.03"
+   },
+   {
+    "key": "email",
+    "share": "0.02"
+   },
+   {
+    "key": "internal",
+    "share": "0.005"
+   }
+  ]
+ },
+ "referrers": {
+  "total": 0,
+  "limit": 0,
+  "offset": 0,
+  "data": []
+ },
+ "languages": {
+  "total": 10,
+  "limit": 10,
+  "offset": 0,
+  "data": [
+   {
+    "key": "en-US",
+    "share": "0.7"
+   },
+   {
+    "key": "en-GB",
+    "share": "0.06"
+   },
+   {
+    "key": "es-ES",
+    "share": "0.05"
+   },
+   {
+    "key": "fr-FR",
+    "share": "0.04"
+   },
+   {
+    "key": "de-DE",
+    "share": "0.03"
+   },
+   {
+    "key": "ja-JP",
+    "share": "0.03"
+   },
+   {
+    "key": "zh-CN",
+    "share": "0.03"
+   },
+   {
+    "key": "ar-SA",
+    "share": "0.02"
+   },
+   {
+    "key": "ko-KR",
+    "share": "0.02"
+   },
+   {
+    "key": "pt-BR",
+    "share": "0.02"
+   }
+  ]
+ },
+ "goals": {
+  "total": 2,
+  "limit": 2,
+  "offset": 0,
+  "data": [
+   {
+    "path": "/en/offers",
+    "weight": "",
+    "label": ""
+   },
+   {
+    "path": "/en/email-sign-up",
+    "weight": "",
+    "label": ""
+   }
+  ]
+ },
+ "scenarios": {
+  "total": 2,
+  "limit": 2,
+  "offset": 0,
+  "data": [
+   {
+    "name": "ai-growth",
+    "from": "-90d",
+    "to": "",
+    "options": "{\"share\":0.05,\"adsShare\":0.1}"
+   },
+   {
+    "name": "dead-click-hotspot",
+    "from": "",
+    "to": "",
+    "options": "{\"page\":\"/en/locations/new-york\",\"rate\":0.18}"
+   }
+  ]
+ },
+ "pages": {
+  "total": 36,
+  "limit": 36,
+  "offset": 0,
+  "data": [
+   {
+    "path": "/en",
+    "share": "0.3",
+    "blocks": "[{\"name\":\"page-title\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/offers\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"https://www.fourseasons.com/best-rate-guarantee/\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers",
+    "share": "0.06",
+    "blocks": "[{\"name\":\"page-title\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/offers\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"https://www.fourseasons.com/best-rate-guarantee/\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/search",
+    "share": "0.02",
+    "blocks": "[{\"name\":\"search\",\"links\":[],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories",
+    "share": "0.02",
+    "blocks": "[{\"name\":\"page-title\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/stories/65-years-of-service\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations",
+    "share": "0.04",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"locations\",\"links\":[\"/en/data/collections/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/email-sign-up",
+    "share": "0.01",
+    "blocks": "[{\"name\":\"narrow\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"form\",\"links\":[\"https://demo.bbird.live/contact-us/\"],\"media\":0,\"form\":true}]"
+   },
+   {
+    "path": "/en/legal",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"prose\",\"links\":[],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/about",
+    "share": "0.006",
+    "blocks": "[{\"name\":\"columns\",\"links\":[\"https://www.fourseasons.com/about_four_seasons/service_culture/\",\"https://www.fourseasons.com/about_four_seasons/corporate_bios/isadore_sharp/\"],\"media\":2,\"form\":false},{\"name\":\"center\",\"links\":[\"/en/stories/65-years-of-service\"],\"media\":1,\"form\":false}]"
+   },
+   {
+    "path": "/en/weddings",
+    "share": "0.012",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"center\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"center\",\"links\":[\"https://www.fourseasons.com/weddings/contact-us/\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/dining",
+    "share": "0.025",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/dining/discover-dining/\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":5,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":3,\"form\":false}]"
+   },
+   {
+    "path": "/en/contact-us",
+    "share": "0.008",
+    "blocks": "[{\"name\":\"page-title\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"https://www.fourseasons.com/global_toll_free_telephone_numbers/\"],\"media\":0,\"form\":false},{\"name\":\"form\",\"links\":[\"https://demo.bbird.live/contact-us/\"],\"media\":0,\"form\":true},{\"name\":\"center\",\"links\":[\"/en/meetings-and-events\",\"/en/weddings\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/meetings-and-events",
+    "share": "0.012",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/meetings-and-events/hotel-capacity-chart/\",\"/en/meetings-and-events\"],\"media\":1,\"form\":false},{\"name\":\"center\",\"links\":[\"https://www.fourseasons.com/meetings-and-events/find-meeting-venue/\"],\"media\":0,\"form\":false},{\"name\":\"center\",\"links\":[\"https://www.fourseasons.com/meetings-and-events/worldwide-sales-office/\",\"https://www.fourseasons.com/meetings-and-events/newsletter/subscribe/\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/discover",
+    "share": "0.01",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/exclusive-itineraries/\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":4,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":4,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":3,\"form\":false},{\"name\":\"center\",\"links\":[\"/en/dining\"],\"media\":0,\"form\":false},{\"name\":\"cards\",\"links\":[\"https://www.fourseasons.com/privatejet/\",\"https://www.fourseasonsyachts.com/\",\"https://www.fourseasons.com/villa-residence-rentals/\",\"https://www.fourseasons.com/residences/private_residences/\"],\"media\":4,\"form\":false}]"
+   },
+   {
+    "path": "/en/privacy",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"prose\",\"links\":[],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/denver",
+    "share": "0.02",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/austin",
+    "share": "0.025",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/boston",
+    "share": "0.04",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/chicago",
+    "share": "0.05",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/miami",
+    "share": "0.05",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/new-york",
+    "share": "0.075",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/san-francisco",
+    "share": "0.035",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/locations/seattle",
+    "share": "0.025",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://reservations.fourseasons.com/en\"],\"media\":0,\"form\":false},{\"name\":\"columns\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"events\",\"links\":[\"/en/data/collections/events\",\"/en/locations\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/colorado-residents",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/denver/offers/colorado_resident_offer/\",\"/en/locations/denver\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/family-getaway",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/chicago/offers/family-getaway/\",\"/en/locations/chicago\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/new-years-eve",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/newyork/offers/new-years-eve-package/\",\"/en/locations/new-york\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/park-and-play",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/sanfrancisco/offers/park_and_play/\",\"/en/locations/san-francisco\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/specialty-suite",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/miami/offers/specialty-suite-experience/\",\"/en/locations/miami\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/seattle-getaway",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/seattle/offers/seattle-getaway/\",\"/en/locations/seattle\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/third-night-free",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/boston/offers/boston-getaway-third-night-free/\",\"/en/locations/boston\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/offers/windy-city-getaway",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[\"https://www.fourseasons.com/chicago/offers/windy-city-getaway/\",\"/en/locations/chicago\"],\"media\":1,\"form\":false},{\"name\":\"cards\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"narrow\",\"links\":[\"/en/offers\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/a-stay-beyond-the-expected",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/from-the-magazine/a-stay-beyond-the-expected/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/a-taste-of-minnesota",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/from-the-magazine/a-taste-of-minnesotas-diverse-dining-scene/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/capranea-jackson-hole",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/culture-style/capranea-ski-four-seasons-resort-and-residences-jackson-hole/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/resortwear-lanai",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/from-the-magazine/resort-wear-soft-shilouettes-lanai/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/decades-of-dedication",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/from-the-magazine/decades-of-dedication/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   },
+   {
+    "path": "/en/stories/65-years-of-service",
+    "share": "0.0098",
+    "blocks": "[{\"name\":\"hero\",\"links\":[],\"media\":0,\"form\":false},{\"name\":\"cover\",\"links\":[],\"media\":1,\"form\":false},{\"name\":\"prose\",\"links\":[\"https://www.fourseasons.com/magazine/uncategorized/four-seasons-celebrates-65-years-of-service/\"],\"media\":0,\"form\":false},{\"name\":\"sunken\",\"links\":[\"/en/stories\"],\"media\":0,\"form\":false},{\"name\":\"catalog\",\"links\":[\"/en/data/collections/stories\"],\"media\":0,\"form\":false}]"
+   }
+  ]
+ },
+ "links": {
+  "total": 0,
+  "limit": 0,
+  "offset": 0,
+  "data": []
+ }
+}
