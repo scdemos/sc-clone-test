@@ -223,7 +223,7 @@
 
 .catalog .catalog-body :is(h2, h3) {
   margin: 0;
-  font-size: var(--step-1);
+  font-size: var(--brand-h3-size, var(--step-1));
   line-height: var(--leading-snug);
 }
 

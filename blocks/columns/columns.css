@@ -67,9 +67,9 @@
 }
 
 .columns.media > div > div:not(.columns-img-col) :is(h2, h3) {
-  font-size: var(--step-5);
-  line-height: 1;
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--brand-h2-size, var(--step-5));
+  line-height: var(--leading-snug);
+  letter-spacing: var(--brand-heading-tracking, var(--tracking-tight));
 }
 
 @media (width >= 900px) {

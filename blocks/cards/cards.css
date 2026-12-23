@@ -133,7 +133,9 @@
   color: inherit;
 }
 
-.cards .cards-card-body a.cards-card-primary {
+/* :any-link matches the specificity of the generic body-link rule above, so the
+   primary link stays static and its ::after stretches over the whole card */
+.cards .cards-card-body a.cards-card-primary:any-link {
   position: static;
 }
 
@@ -275,8 +277,11 @@
 
 .cards.tiles .cards-card-body a.cards-card-primary {
   color: var(--color-text-strong);
-  font-size: var(--step-0);
+  font-family: var(--font-label);
+  font-size: var(--step-n1);
   font-weight: var(--weight-bold);
+  letter-spacing: var(--brand-label-tracking, normal);
+  text-transform: var(--brand-button-case, none);
   text-decoration: none;
 }
 

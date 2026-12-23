@@ -1,5 +1,54 @@
 /* stylelint-disable max-line-length */
 
+/* Four Seasons brand fonts (customer-licensed, captured from fourseasons.com) */
+@font-face {
+  font-family: 'Neue Helvetica';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('../fonts/neue-helvetica-200.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Neue Helvetica';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/neue-helvetica-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Neue Helvetica';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/neue-helvetica-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Monotype Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/monotype-garamond.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Monotype Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/monotype-garamond-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saol Display';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../fonts/saol-display-light.woff2') format('woff2');
+}
+
 /* Project primary font – used by --font-family in styles.css */
 @font-face {
   font-family: montserrat;

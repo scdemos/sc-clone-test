@@ -38,7 +38,7 @@
 .hero .hero-title {
   max-width: 16em;
   margin: 0;
-  font-size: var(--step-5);
+  font-size: var(--brand-h1-size, var(--step-5));
 }
 
 .hero .hero-title em {
@@ -519,8 +519,12 @@ main > .section > .hero-wrapper:has(> .hero.banner) {
   display: none;
 }
 
+/* the banner can carry its own display face (e.g. an editorial serif) */
 .hero.banner .hero-title {
   color: var(--color-text-strong);
+  font-family: var(--brand-font-hero, var(--font-display));
+  font-size: var(--brand-hero-size, var(--step-5));
+  letter-spacing: var(--brand-hero-tracking, var(--brand-h1-tracking, var(--tracking-tight)));
 }
 
 .hero.banner .lede {

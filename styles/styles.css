@@ -57,16 +57,28 @@
   --amber-600: #8a5a00;
   --amber-100: #fdf1d6;
   --gradient-vivid: linear-gradient(120deg, var(--ink-900) 0%, var(--aurora-500) 100%);
-  --brand-font-sans: 'EB Garamond', eb-garamond-fallback, garamond, serif;
-  --brand-font-display: cormorant, cormorant-fallback, 'Times New Roman', serif;
-  --brand-font-label: 'Helvetica Neue', helvetica, arial, sans-serif;
+  --brand-font-sans: 'Monotype Garamond', 'EB Garamond', eb-garamond-fallback, garamond, serif;
+  --brand-font-display: 'Neue Helvetica', 'Helvetica Neue', helvetica, arial, sans-serif;
+  --brand-font-label: 'Neue Helvetica', 'Helvetica Neue', helvetica, arial, sans-serif;
+  --brand-font-hero: 'Saol Display', cormorant, cormorant-fallback, 'Times New Roman', serif;
 
   /* type and control treatments; each falls back to the base look when unset */
-  --brand-heading-weight: 300;
-  --brand-heading-tracking: 0;
+  --brand-heading-weight: 200;
+  --brand-heading-tracking: 0.16em;
+  --brand-heading-case: uppercase;
+  --brand-h1-size: var(--step-4);
   --brand-h1-case: uppercase;
-  --brand-h1-tracking: 0.04em;
+  --brand-h1-tracking: 0.14em;
+  --brand-h2-size: var(--step-2);
+  --brand-h3-size: var(--step-0);
+  --brand-h3-weight: 700;
+  --brand-h3-tracking: 0.25em;
+  --brand-hero-size: var(--step-5);
+  --brand-hero-tracking: 0.035em;
   --brand-label-tracking: 0.25em;
+  --brand-nav-tracking: 0.1em;
+  --brand-nav-padding: 0.4rem;
+  --brand-nav-size: 0.6875rem;
   --brand-eyebrow-rule: none;
   --brand-button-case: uppercase;
   --brand-button-tracking: 0.2em;
@@ -409,7 +421,7 @@ h6 {
 }
 
 h1 {
-  font-size: var(--step-5);
+  font-size: var(--brand-h1-size, var(--step-5));
   font-weight: var(--brand-heading-weight, var(--weight-black));
   line-height: var(--leading-tight);
   letter-spacing: var(--brand-h1-tracking, var(--tracking-tight));
@@ -417,13 +429,19 @@ h1 {
 }
 
 h2 {
-  font-size: var(--step-4);
+  font-size: var(--brand-h2-size, var(--step-4));
   font-weight: var(--brand-heading-weight, var(--weight-black));
   line-height: 1.1;
   letter-spacing: var(--brand-heading-tracking, var(--tracking-tight));
+  text-transform: var(--brand-heading-case, none);
 }
 
-h3 { font-size: var(--step-2); }
+h3 {
+  font-size: var(--brand-h3-size, var(--step-2));
+  font-weight: var(--brand-h3-weight, var(--brand-heading-weight, var(--weight-bold)));
+  letter-spacing: var(--brand-h3-tracking, var(--brand-heading-tracking, var(--tracking-snug)));
+  text-transform: var(--brand-heading-case, none);
+}
 h4 { font-size: var(--step-1); }
 
 h5,
