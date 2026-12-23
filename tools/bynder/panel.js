@@ -320,7 +320,16 @@ export function mountPanel(root, {
       element: node,
       getData: () => {
         placedOnDrag = getPlacement();
-        return { data: { 'text/html': placedOnDrag.html } };
+        // Structured-form image fields (unlike the rich-text canvas) often read the plain URL
+        // instead of the <img> markup, the way a browser fills dataTransfer when you drag a real
+        // on-page <img>. Send both so either kind of drop target can use it.
+        return {
+          data: {
+            'text/html': placedOnDrag.html,
+            'text/uri-list': placedOnDrag.src,
+            'text/plain': placedOnDrag.src,
+          },
+        };
       },
       onResult: ({ ok, error } = {}) => {
         settle();
