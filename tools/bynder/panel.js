@@ -5,7 +5,7 @@
 import { VARIANT_ERROR, VARIANT_WARNING, showToast } from 'https://da.live/nx2/blocks/shared/toast/toast.js';
 import { createBynderClient, connectionStatus } from './api.js';
 import {
-  RIGHTS_WARNING, insertHtml, normalizePortal, placement,
+  RIGHTS_WARNING, insertHtml, isSandboxPortal, normalizePortal, placement,
 } from './model.js';
 import { blockImages, swapBlockImage } from './replace.js';
 import {
@@ -58,7 +58,9 @@ export function mountPanel(root, {
   };
   const portal = demo ? '' : normalizePortal(storage.getSetting('portal', '') || '');
   let token = demo ? '' : String(storage.getSetting('token', '') || '');
-  let client = demoClient ?? (portal && token ? createBynderClient({ portal, token }) : null);
+  // A stored portal known not to issue tokens (see saveSettings) resolves to sample assets on load too.
+  const startSandbox = !demo && isSandboxPortal(portal);
+  let client = demoClient ?? (startSandbox ? null : (portal && token ? createBynderClient({ portal, token }) : null));
   const state = {
     tab: 'browse',
     selected: null,
@@ -68,18 +70,19 @@ export function mountPanel(root, {
     assets: [],
     page: 1,
     hasMore: false,
-    loading: Boolean(client),
+    loading: Boolean(client) || startSandbox,
     loadingMore: false,
     error: '',
     portal,
     portalDraft: portal,
-    connection: client && !demo ? 'checking' : 'none',
+    connection: startSandbox ? 'connected' : (client && !demo ? 'checking' : 'none'),
     connectionError: '',
     preset: 'original',
     alt: '',
     decorative: false,
     busy: '',
     choose: null, // { images, snap } while asking which image in a block to replace
+    sandbox: startSandbox, // true while the portal is a known token-less trial, showing sample assets
   };
   let searchSeq = 0;
   let debounce = null;
@@ -171,9 +174,22 @@ export function mountPanel(root, {
     token = nextToken;
     storage.setSetting('portal', host);
     storage.setSetting('token', token);
+    if (isSandboxPortal(host)) {
+      // This trial portal can't issue a permanent token, so no value entered here will ever
+      // authenticate. Show sample assets instead of failing the same way every time.
+      searchSeq += 1;
+      const { createDemoClient } = await import('./demo-adapter.js');
+      client = createDemoClient();
+      set({
+        portal: host, portalDraft: host, connection: 'connected', connectionError: '', assets: [], selected: null, sandbox: true,
+      });
+      toast(`${host} doesn't issue permanent tokens, so sample assets are shown instead.`);
+      search();
+      return;
+    }
     client = createBynderClient({ portal: host, token });
     set({
-      portal: host, portalDraft: host, connection: 'checking', connectionError: '', assets: [], selected: null,
+      portal: host, portalDraft: host, connection: 'checking', connectionError: '', assets: [], selected: null, sandbox: false,
     });
     const tested = client;
     let error = null;
@@ -196,7 +212,7 @@ export function mountPanel(root, {
     client = null;
     searchSeq += 1;
     set({
-      portal: '', portalDraft: '', connection: 'none', connectionError: '', assets: [], hasMore: false, selected: null, error: '',
+      portal: '', portalDraft: '', connection: 'none', connectionError: '', assets: [], hasMore: false, selected: null, error: '', sandbox: false,
     });
     toast('Disconnected. The portal and token were removed from this browser.');
   }
@@ -349,13 +365,14 @@ export function mountPanel(root, {
   function header() {
     let sub = state.portal || 'Not connected';
     if (demo) sub = 'Demo · sample assets';
+    else if (state.sandbox) sub = `${state.portal} · sample assets`;
     return el('header', { className: 'ext-header' },
       el('div', { className: 'ext-brand' },
         el('div', { className: 'ext-brand-copy' },
           el('h2', { className: 'ext-title' }, 'Bynder assets'),
           el('span', { className: 'ext-sub', title: sub }, sub))),
       el('div', { className: 'ext-header-actions' },
-        demo ? el('span', { className: 'ext-demo-badge' }, 'Demo') : null,
+        (demo || state.sandbox) ? el('span', { className: 'ext-demo-badge' }, demo ? 'Demo' : 'Sample data') : null,
         el('button', {
           key: 'refresh-btn',
           type: 'button',
@@ -414,6 +431,12 @@ export function mountPanel(root, {
   }
 
   render();
-  if (client) search();
+  if (startSandbox) {
+    // Resolve the sample client async so the demo adapter isn't bundled for every load.
+    import('./demo-adapter.js').then(({ createDemoClient }) => {
+      client = createDemoClient();
+      search();
+    });
+  } else if (client) search();
   else if (!demo) set({ tab: 'settings' });
 }

@@ -63,6 +63,17 @@ export function isCspAllowedPortal(host) {
   return Boolean(clean) && CSP_DOMAINS.some((d) => clean.endsWith(`.${d}`));
 }
 
+/**
+ * Trial portals known not to issue permanent tokens, so no token value can ever connect them.
+ * Entering one here switches the panel to local sample assets instead of calling the API.
+ */
+export const SANDBOX_PORTALS = ['wave-trial.getbynder.com'];
+
+/** True when this portal can't authenticate, so the panel should fall back to sample assets. */
+export function isSandboxPortal(host) {
+  return SANDBOX_PORTALS.includes(normalizePortal(host));
+}
+
 function clampInt(value, min, max, fallback) {
   const n = Math.round(Number(value));
   if (!Number.isFinite(n)) return fallback;
