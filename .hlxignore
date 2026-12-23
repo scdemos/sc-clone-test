@@ -9,3 +9,6 @@ workers/*
 
 # Node setup script, not served
 /tools/sc-setup/
+
+# Optel panels setup (synthetic data sheet + installer), not served
+/tools/optel-setup/
