@@ -1,5 +1,6 @@
-const DA_ADMIN = 'https://admin.da.live';
-const FOLDER = '.da/workflows';
+import { createWorkflowStorage } from './shared.js';
+
+const FOLDER = '/.da/workflows';
 const STEPS = ['Approve', 'Preview', 'Publish', 'Notify', 'Coworker AI'];
 
 const LABELS = {
@@ -60,31 +61,16 @@ async function getSdk() {
   }
 }
 
-function createStore(sdk) {
-  const { org, repo, site } = sdk.context;
-  const base = `${DA_ADMIN}/source/${org}/${repo || site}/${FOLDER}`;
-  const list = `${DA_ADMIN}/list/${org}/${repo || site}/${FOLDER}`;
+async function createStore(sdk) {
+  const storage = await createWorkflowStorage(sdk.context, sdk.actions);
   return {
-    async list() {
-      const resp = await sdk.actions.daFetch(list);
-      if (!resp.ok) return [];
-      const items = await resp.json();
-      return items.filter((i) => i.ext === 'json');
-    },
+    list: () => storage.list(FOLDER),
     async load(name) {
-      const resp = await sdk.actions.daFetch(`${base}/${name}.json`);
-      if (!resp.ok) throw new Error(`Load failed (${resp.status})`);
-      return resp.json();
+      const workflow = await storage.read(`${FOLDER}/${name}.json`);
+      if (!workflow) throw new Error(`Workflow not found: ${name}`);
+      return workflow;
     },
-    async save(name, data) {
-      const body = new FormData();
-      body.append('data', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const resp = await sdk.actions.daFetch(`${base}/${name}.json`, { method: 'POST', body });
-      if (!resp.ok) {
-        const detail = resp.headers.get('x-error') || '';
-        throw new Error(`Save failed (${resp.status}) ${detail}`.trim());
-      }
-    },
+    save: (name, data) => storage.write(`${FOLDER}/${name}.json`, data),
   };
 }
 
@@ -447,11 +433,7 @@ async function showDashboard(root, store) {
     const files = await store.list();
     const items = await Promise.all(files.map(async (f) => {
       const slug = f.name.replace(/\.json$/, '');
-      try {
-        return { slug, data: await store.load(slug), modified: f.lastModified };
-      } catch {
-        return { slug, data: { name: slug, nodes: [], edges: [] }, modified: f.lastModified };
-      }
+      return { slug, data: await store.load(slug), modified: f.lastModified };
     }));
     if (!items.length) note.textContent = LABELS.empty;
     cards.replaceChildren(...items.map((item) => el('li', {}, el(
@@ -469,5 +451,10 @@ async function showDashboard(root, store) {
 
 (async function init() {
   const sdk = await getSdk();
-  await showDashboard(document.getElementById('root'), sdk ? createStore(sdk) : null);
+  const root = document.getElementById('root');
+  try {
+    await showDashboard(root, sdk ? await createStore(sdk) : null);
+  } catch (e) {
+    root.replaceChildren(el('p', { class: 'wf-status error', role: 'alert' }, e.message));
+  }
 }());
