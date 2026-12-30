@@ -56,12 +56,18 @@ export async function createWorkflowStorage({ org, repo, site }, { daFetch }) {
       if (resp.status !== 404) check(resp, 'delete', path);
     },
     async publish(env, path) {
-      const clean = `/${(path || '').replace(/^\//, '')}`;
+      const clean = `/${(path || '').replace(/^\//, '')}`.replace(/\.html$/, '');
+      let target = clean;
+      // Structured content lives in the Helix 6 source as <path>.json and is previewed that way.
+      if (upgraded && !/\.json$/.test(clean)) {
+        const doc = await request(source(`${clean}.json`), { cache: 'no-store' });
+        if (doc.ok) target = `${clean}.json`;
+      }
       const url = upgraded
-        ? `${base}/${env}${clean}`
-        : `${HLX_ADMIN}/${env}/${org}/${name}/main${clean.replace(/\.html$/, '')}`;
+        ? `${base}/${env}${target}`
+        : `${HLX_ADMIN}/${env}/${org}/${name}/main${clean}`;
       const resp = await request(url, { method: 'POST' });
-      check(resp, env === 'live' ? 'publish' : 'preview', path);
+      check(resp, env === 'live' ? 'publish' : 'preview', target);
     },
   };
 }

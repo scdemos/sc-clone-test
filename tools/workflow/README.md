@@ -10,7 +10,10 @@ store, sharing detection with Frescopa Studio:
   writes and the DA `/list` endpoint.
 
 All requests use the Experience Workspace SDK's authenticated `daFetch`.
-Preview and Publish steps use the corresponding API for the detected site.
+Preview and Publish steps use the corresponding API for the detected site. On
+Helix 6, a page whose source exists as `<path>.json` (structured content) is
+previewed and published as `<path>.json`; other pages use the path without an
+extension.
 Storage errors are displayed instead of being treated as an empty workflow list
 or a missing run.
 
