@@ -1,8 +1,6 @@
 import {
-  getUser, pageLink, sendNotification, listNotifications, dismissNotification,
+  createWorkflowStorage, getUser, pageLink, sendNotification, listNotifications, dismissNotification,
 } from './shared.js';
-
-const ADMIN = 'https://admin.hlx.page';
 
 // DA_SDK only resolves when embedded by Experience Workspace; time out so the page stays testable in a tab.
 async function getSdk() {
@@ -15,52 +13,32 @@ async function getSdk() {
   }
 }
 
-const DA_ADMIN = 'https://admin.da.live';
-
-async function listWorkflows({ org, repo, site }, actions) {
-  const resp = await actions.daFetch(`${DA_ADMIN}/list/${org}/${repo || site}/.da/workflows`);
-  if (!resp.ok) return [];
-  const items = await resp.json();
-  return items.filter((i) => i.ext === 'json').map((i) => i.name.replace(/\.json$/, ''));
+async function listWorkflows(storage) {
+  return (await storage.list('/.da/workflows')).map((i) => i.name.replace(/\.json$/, ''));
 }
 
-async function loadWorkflow({ org, repo, site }, actions, slug) {
-  const resp = await actions.daFetch(`${DA_ADMIN}/source/${org}/${repo || site}/.da/workflows/${slug}.json`);
-  if (!resp.ok) throw new Error(`Workflow request failed (${resp.status})`);
-  return resp.json();
-}
-
-// Calls the AEM admin API ('preview' → aem.page, 'live' → aem.live) for the current page.
-async function publishTo(env, { org, repo, site, path }, token) {
-  const clean = (path || '').replace(/\.html$/, '').replace(/^\//, '');
-  const resp = await fetch(`${ADMIN}/${env}/${org}/${repo || site}/main/${clean}`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  if (!resp.ok) throw new Error(`${env === 'live' ? 'Publish' : 'Preview'} failed (${resp.status})`);
+async function loadWorkflow(storage, slug) {
+  const workflow = await storage.read(`/.da/workflows/${slug}.json`);
+  if (!workflow) throw new Error(`Workflow not found: ${slug}`);
+  return workflow;
 }
 
 // One run record per page; its existence means the page is in a workflow.
-function runUrl({ org, repo, site, path }) {
+function runPath({ path }) {
   const slug = (path || '').replace(/\.html$/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'index';
-  return `${DA_ADMIN}/source/${org}/${repo || site}/.da/workflows/runs/${slug}.json`;
+  return `/.da/workflows/runs/${slug}.json`;
 }
 
-async function getRun(context, actions) {
-  const resp = await actions.daFetch(runUrl(context));
-  return resp.ok ? resp.json() : null;
+async function getRun(context, storage) {
+  return storage.read(runPath(context));
 }
 
-async function saveRun(context, actions, run) {
-  const body = new FormData();
-  body.append('data', new Blob([JSON.stringify(run)], { type: 'application/json' }));
-  const resp = await actions.daFetch(runUrl(context), { method: 'POST', body });
-  if (!resp.ok) throw new Error(`Could not start workflow (${resp.status})`);
+async function saveRun(context, storage, run) {
+  await storage.write(runPath(context), run);
 }
 
-async function deleteRun(context, actions) {
-  const resp = await actions.daFetch(runUrl(context), { method: 'DELETE' });
-  if (!resp.ok && resp.status !== 404) throw new Error(`Could not stop workflow (${resp.status})`);
+async function deleteRun(context, storage) {
+  await storage.remove(runPath(context));
 }
 
 // Order steps by following edges from the start; unconnected steps follow in canvas order.
@@ -187,16 +165,31 @@ function setupTabs() {
   }
 
   const { context, token, actions } = sdk;
+  let storage;
+  try {
+    storage = await createWorkflowStorage(context, actions);
+  } catch (e) {
+    statusEl.textContent = e.message;
+    statusEl.classList.add('error');
+    startBtn.disabled = true;
+    return;
+  }
 
   // Workflow notifications addressed to the signed-in user.
   const me = await getUser(token);
   const refreshInbox = async () => {
     try {
-      renderInbox(await listNotifications(context, actions, me), async (n) => {
-        await dismissNotification(context, actions, me, n.id);
-        refreshInbox();
+      renderInbox(await listNotifications(storage, me), async (n) => {
+        try {
+          await dismissNotification(storage, me, n.id);
+          await refreshInbox();
+        } catch (e) {
+          msg.textContent = e.message;
+        }
       });
-    } catch { /* keep the previous list */ }
+    } catch (e) {
+      msg.textContent = e.message;
+    }
   };
   refreshInbox();
   setInterval(() => { if (!document.hidden) refreshInbox(); }, 30000);
@@ -215,7 +208,7 @@ function setupTabs() {
     if (!picker.value) return;
     const slug = picker.value;
     try {
-      const steps = stepLabels(await loadWorkflow(context, actions, slug));
+      const steps = stepLabels(await loadWorkflow(storage, slug));
       if (picker.value !== slug) return;
       previewEl.replaceChildren(...steps.map((label) => {
         const li = document.createElement('li');
@@ -228,12 +221,12 @@ function setupTabs() {
     }
   });
   try {
-    (await listWorkflows(context, actions)).forEach((slug) => {
+    (await listWorkflows(storage)).forEach((slug) => {
       picker.append(new Option(slug, slug));
     });
     picker.disabled = false;
-  } catch {
-    msg.textContent = 'Could not load workflows.';
+  } catch (e) {
+    msg.textContent = e.message;
   }
 
   const nextBtn = document.getElementById('next');
@@ -360,13 +353,13 @@ function setupTabs() {
       autoComplete: true,
       working: 'Previewing page…',
       done: 'Page previewed.',
-      execute: () => publishTo('preview', context, token),
+      execute: () => storage.publish('preview', context.path),
     },
     Publish: {
       autoComplete: true,
       working: 'Publishing page…',
       done: 'Page published.',
-      execute: () => publishTo('live', context, token),
+      execute: () => storage.publish('live', context.path),
     },
     Notify: {
       autoComplete: true,
@@ -375,8 +368,7 @@ function setupTabs() {
       execute: async (run, index) => {
         const from = await getUser(token);
         await Promise.all((run.emails?.[index] || []).map((email) => sendNotification(
-          context,
-          actions,
+          storage,
           email,
           {
             workflow: run.workflow,
@@ -412,7 +404,7 @@ function setupTabs() {
       let updated = { ...run, executed: [...(run.executed || []), index] };
       const advance = !!action.autoComplete;
       if (advance) updated = moveNext(updated);
-      await saveRun(context, actions, updated);
+      await saveRun(context, storage, updated);
       showRun(updated);
       msg.textContent = action.done;
       if (advance) await runStepAction(updated);
@@ -457,7 +449,7 @@ function setupTabs() {
         ],
       };
       waiting = false;
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       setRejecting(false);
       showRun(run);
       msg.textContent = `Rejected back to ${run.steps[to]}.`;
@@ -487,7 +479,7 @@ function setupTabs() {
       }
       run = run || moveNext(currentRun);
       currentRun = run;
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       showRun(run);
       if (run.awaiting === undefined) await runStepAction(run);
     } catch (e) {
@@ -503,13 +495,13 @@ function setupTabs() {
     try {
       const cleared = { ...run, awaiting: undefined };
       if (detail.status !== 'completed') {
-        await saveRun(context, actions, cleared);
+        await saveRun(context, storage, cleared);
         showRun(cleared);
         msg.textContent = `Coworker did not finish (${detail.status}). Execute the step again to retry.`;
         return;
       }
       const next = moveNext(cleared);
-      await saveRun(context, actions, next);
+      await saveRun(context, storage, next);
       showRun(next);
       msg.textContent = 'Coworker finished.';
       await runStepAction(next);
@@ -526,16 +518,18 @@ function setupTabs() {
   }
 
   try {
-    const run = await getRun(context, actions);
+    const run = await getRun(context, storage);
     showRun(run);
     if (run) await runStepAction(run);
-  } catch {
-    showRun(null);
+  } catch (e) {
+    msg.textContent = e.message;
+    startBtn.disabled = true;
   }
 
   stopBtn.addEventListener('click', async () => {
     try {
-      await deleteRun(context, actions);
+      await deleteRun(context, storage);
+      waiting = false;
       showRun(null);
       msg.textContent = 'Workflow stopped.';
     } catch (e) {
@@ -546,7 +540,7 @@ function setupTabs() {
   startBtn.addEventListener('click', async () => {
     const page = context.path || 'the current page';
     try {
-      const wf = await loadWorkflow(context, actions, picker.value);
+      const wf = await loadWorkflow(storage, picker.value);
       const run = {
         workflow: wf.name || picker.value,
         slug: picker.value,
@@ -561,7 +555,7 @@ function setupTabs() {
         startedAt: new Date().toISOString(),
         startedBy: await getUser(token),
       };
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       showRun(run);
       msg.textContent = 'Workflow started.';
       await runStepAction(run);
