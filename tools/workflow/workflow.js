@@ -347,6 +347,19 @@ function setupTabs() {
     if (current < 1) setRejecting(false);
   };
 
+  const notifyPeople = async (run, step, emails, message) => {
+    const from = await getUser(token);
+    await Promise.all(emails.map((email) => sendNotification(storage, email, {
+      workflow: run.workflow,
+      step,
+      message,
+      page: run.page,
+      link: pageLink(context, run.page),
+      from,
+      at: new Date().toISOString(),
+    })));
+  };
+
   // Entering a Preview, Publish or Notify step runs it automatically.
   const STEP_ACTIONS = {
     Preview: {
@@ -365,22 +378,24 @@ function setupTabs() {
       autoComplete: true,
       working: 'Notifying…',
       done: 'Notifications sent.',
-      execute: async (run, index) => {
-        const from = await getUser(token);
-        await Promise.all((run.emails?.[index] || []).map((email) => sendNotification(
-          storage,
-          email,
-          {
-            workflow: run.workflow,
-            step: run.steps[index],
-            message: run.messages?.[index] || '',
-            page: run.page,
-            link: pageLink(context, run.page),
-            from,
-            at: new Date().toISOString(),
-          },
-        )));
-      },
+      execute: (run, index) => notifyPeople(
+        run,
+        run.steps[index],
+        run.emails?.[index] || [],
+        run.messages?.[index] || '',
+      ),
+    },
+    // Approvers are told when a rejected run comes back to them for another look.
+    Approve: {
+      when: (run) => !!run.rejections?.length,
+      working: 'Notifying approvers…',
+      done: 'Approvers notified.',
+      execute: (run, index) => notifyPeople(
+        run,
+        run.steps[index],
+        run.approvers?.[index] || [],
+        `Ready for another look after changes (${run.workflow || 'workflow'}).`,
+      ),
     },
   };
 
@@ -397,7 +412,7 @@ function setupTabs() {
   const runStepAction = async (run) => {
     const index = run.current || 0;
     const action = STEP_ACTIONS[run.steps?.[index]];
-    if (!action || run.executed?.includes(index)) return;
+    if (!action || run.executed?.includes(index) || action.when?.(run) === false) return;
     msg.textContent = action.working;
     try {
       await action.execute(run, index);
@@ -415,9 +430,9 @@ function setupTabs() {
 
   rejectBtn.addEventListener('click', () => {
     rejectTo.replaceChildren(...currentRun.steps
-      .map((label, i) => new Option(`${i + 1}. ${label}`, String(i)))
+      .map((label, i) => new Option(`${i + 1}. ${label}${i === 0 ? ' (start of workflow)' : ''}`, String(i)))
       .slice(0, currentRun.current || 0));
-    rejectTo.value = String(rejectTo.options.length - 1);
+    rejectTo.value = '0';
     rejectComment.value = '';
     setRejecting(true);
     rejectComment.focus();
@@ -425,9 +440,17 @@ function setupTabs() {
 
   document.getElementById('reject-cancel').addEventListener('click', () => setRejecting(false));
 
-  // Reject: send the workflow back to an earlier step and record why.
+  rejectComment.addEventListener('input', () => rejectComment.setCustomValidity(''));
+
+  // Reject: send the workflow back (to the start by default), record why and tell the initiator.
   rejectForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const comment = rejectComment.value.trim();
+    if (!comment) {
+      rejectComment.setCustomValidity('Add a comment so the initiator knows what to change.');
+      rejectComment.reportValidity();
+      return;
+    }
     try {
       const from = Math.min(currentRun.current || 0, currentRun.steps.length - 1);
       const to = Number(rejectTo.value);
@@ -444,7 +467,7 @@ function setupTabs() {
         rejections: [
           ...(currentRun.rejections || []),
           {
-            from, to, comment: rejectComment.value.trim(), by: await getUser(token), at: now,
+            from, to, comment, by: await getUser(token), at: now,
           },
         ],
       };
@@ -453,6 +476,20 @@ function setupTabs() {
       setRejecting(false);
       showRun(run);
       msg.textContent = `Rejected back to ${run.steps[to]}.`;
+      const initiator = run.startedBy;
+      const rejecter = run.rejections[run.rejections.length - 1].by;
+      if (initiator && initiator.toLowerCase() !== (rejecter || '').toLowerCase()) {
+        try {
+          await notifyPeople(
+            run,
+            `Rejected at ${run.steps[from]}`,
+            [initiator],
+            `${rejecter || 'A reviewer'} sent this back to ${run.steps[to]}: ${comment}`,
+          );
+        } catch (err) {
+          msg.textContent = `Rejected back to ${run.steps[to]}, but ${initiator} could not be notified: ${err.message}`;
+        }
+      }
       await runStepAction(run);
     } catch (err) {
       msg.textContent = err.message;
