@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="utf-8">
     <title>Workflow</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="icon" href="data:,">
@@ -45,7 +46,7 @@
           <label for="reject-to">Send back to</label>
           <select id="reject-to"></select>
           <label for="reject-comment">Comment</label>
-          <textarea id="reject-comment" rows="3" placeholder="Why is this being sent back?"></textarea>
+          <textarea id="reject-comment" rows="3" required placeholder="What needs to change? The initiator is notified with this comment."></textarea>
           <div class="action-row">
             <button id="reject-confirm" type="submit">Reject</button>
             <button id="reject-cancel" type="button" class="secondary">Cancel</button>
