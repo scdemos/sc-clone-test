@@ -274,6 +274,10 @@ button.secondary:hover:not(:disabled) {
   gap: var(--s2-spacing-100);
 }
 
+.action-row[hidden] { display: none; }
+
+#ai-fallback { margin-top: var(--s2-spacing-100); }
+
 .action-row button { margin-top: 0; }
 
 .action-row button:first-child { flex: 1; }
@@ -437,6 +441,13 @@ button.stop:hover:not(:disabled) { background: var(--s2-red-100); }
 }
 
 .approval-note[hidden] { display: none; }
+
+.prompt-text {
+  margin-top: var(--s2-spacing-100);
+  margin-bottom: 0;
+}
+
+.prompt-text[hidden] { display: none; }
 
 .step-link { padding-bottom: 10px; }
 
