@@ -291,6 +291,11 @@ button.secondary:hover:not(:disabled) {
 
 .run-head p { margin: 0 0 var(--s2-spacing-200); }
 
+.run-head button {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
 button.stop {
   height: 24px;
   margin-top: 0;

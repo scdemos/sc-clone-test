@@ -364,6 +364,18 @@ function setupTabs() {
     approvalNote.textContent = allowed ? '' : `Waiting for approval from: ${approvers.join(', ')}`;
     rejectBtn.hidden = current < 1;
     if (current < 1) setRejecting(false);
+    // A finished workflow has nothing left to execute, reject or approve; Stop becomes "start new".
+    const finished = current >= steps.length;
+    if (finished) {
+      rejectForm.hidden = true;
+      manualForm.hidden = true;
+      approvalNote.hidden = true;
+    }
+    actionsEl.hidden = finished || !rejectForm.hidden || !manualForm.hidden;
+    stopBtn.classList.toggle('stop', !finished);
+    stopBtn.textContent = finished ? 'Start new workflow' : 'Stop';
+    stopBtn.title = finished ? 'Start a new workflow' : 'Stop workflow';
+    stopBtn.setAttribute('aria-label', stopBtn.title);
   };
 
   const notifyPeople = async (run, step, emails, message) => {
@@ -638,10 +650,11 @@ function setupTabs() {
 
   stopBtn.addEventListener('click', async () => {
     try {
+      const finished = !!currentRun && (currentRun.current || 0) >= currentRun.steps.length;
       await deleteRun(context, storage);
       waiting = false;
       showRun(null);
-      msg.textContent = 'Workflow stopped.';
+      msg.textContent = finished ? 'Ready to start a new workflow.' : 'Workflow stopped.';
     } catch (e) {
       msg.textContent = e.message;
     }
