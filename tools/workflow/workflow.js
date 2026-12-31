@@ -1,8 +1,6 @@
 import {
-  getUser, pageLink, sendNotification, listNotifications, dismissNotification,
+  createWorkflowStorage, getUser, pageLink, sendNotification, listNotifications, dismissNotification,
 } from './shared.js';
-
-const ADMIN = 'https://admin.hlx.page';
 
 // DA_SDK only resolves when embedded by Experience Workspace; time out so the page stays testable in a tab.
 async function getSdk() {
@@ -15,52 +13,32 @@ async function getSdk() {
   }
 }
 
-const DA_ADMIN = 'https://admin.da.live';
-
-async function listWorkflows({ org, repo, site }, actions) {
-  const resp = await actions.daFetch(`${DA_ADMIN}/list/${org}/${repo || site}/.da/workflows`);
-  if (!resp.ok) return [];
-  const items = await resp.json();
-  return items.filter((i) => i.ext === 'json').map((i) => i.name.replace(/\.json$/, ''));
+async function listWorkflows(storage) {
+  return (await storage.list('/.da/workflows')).map((i) => i.name.replace(/\.json$/, ''));
 }
 
-async function loadWorkflow({ org, repo, site }, actions, slug) {
-  const resp = await actions.daFetch(`${DA_ADMIN}/source/${org}/${repo || site}/.da/workflows/${slug}.json`);
-  if (!resp.ok) throw new Error(`Workflow request failed (${resp.status})`);
-  return resp.json();
-}
-
-// Calls the AEM admin API ('preview' → aem.page, 'live' → aem.live) for the current page.
-async function publishTo(env, { org, repo, site, path }, token) {
-  const clean = (path || '').replace(/\.html$/, '').replace(/^\//, '');
-  const resp = await fetch(`${ADMIN}/${env}/${org}/${repo || site}/main/${clean}`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  if (!resp.ok) throw new Error(`${env === 'live' ? 'Publish' : 'Preview'} failed (${resp.status})`);
+async function loadWorkflow(storage, slug) {
+  const workflow = await storage.read(`/.da/workflows/${slug}.json`);
+  if (!workflow) throw new Error(`Workflow not found: ${slug}`);
+  return workflow;
 }
 
 // One run record per page; its existence means the page is in a workflow.
-function runUrl({ org, repo, site, path }) {
+function runPath({ path }) {
   const slug = (path || '').replace(/\.html$/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'index';
-  return `${DA_ADMIN}/source/${org}/${repo || site}/.da/workflows/runs/${slug}.json`;
+  return `/.da/workflows/runs/${slug}.json`;
 }
 
-async function getRun(context, actions) {
-  const resp = await actions.daFetch(runUrl(context));
-  return resp.ok ? resp.json() : null;
+async function getRun(context, storage) {
+  return storage.read(runPath(context));
 }
 
-async function saveRun(context, actions, run) {
-  const body = new FormData();
-  body.append('data', new Blob([JSON.stringify(run)], { type: 'application/json' }));
-  const resp = await actions.daFetch(runUrl(context), { method: 'POST', body });
-  if (!resp.ok) throw new Error(`Could not start workflow (${resp.status})`);
+async function saveRun(context, storage, run) {
+  await storage.write(runPath(context), run);
 }
 
-async function deleteRun(context, actions) {
-  const resp = await actions.daFetch(runUrl(context), { method: 'DELETE' });
-  if (!resp.ok && resp.status !== 404) throw new Error(`Could not stop workflow (${resp.status})`);
+async function deleteRun(context, storage) {
+  await storage.remove(runPath(context));
 }
 
 // Order steps by following edges from the start; unconnected steps follow in canvas order.
@@ -187,16 +165,31 @@ function setupTabs() {
   }
 
   const { context, token, actions } = sdk;
+  let storage;
+  try {
+    storage = await createWorkflowStorage(context, actions);
+  } catch (e) {
+    statusEl.textContent = e.message;
+    statusEl.classList.add('error');
+    startBtn.disabled = true;
+    return;
+  }
 
   // Workflow notifications addressed to the signed-in user.
   const me = await getUser(token);
   const refreshInbox = async () => {
     try {
-      renderInbox(await listNotifications(context, actions, me), async (n) => {
-        await dismissNotification(context, actions, me, n.id);
-        refreshInbox();
+      renderInbox(await listNotifications(storage, me), async (n) => {
+        try {
+          await dismissNotification(storage, me, n.id);
+          await refreshInbox();
+        } catch (e) {
+          msg.textContent = e.message;
+        }
       });
-    } catch { /* keep the previous list */ }
+    } catch (e) {
+      msg.textContent = e.message;
+    }
   };
   refreshInbox();
   setInterval(() => { if (!document.hidden) refreshInbox(); }, 30000);
@@ -215,7 +208,7 @@ function setupTabs() {
     if (!picker.value) return;
     const slug = picker.value;
     try {
-      const steps = stepLabels(await loadWorkflow(context, actions, slug));
+      const steps = stepLabels(await loadWorkflow(storage, slug));
       if (picker.value !== slug) return;
       previewEl.replaceChildren(...steps.map((label) => {
         const li = document.createElement('li');
@@ -228,12 +221,12 @@ function setupTabs() {
     }
   });
   try {
-    (await listWorkflows(context, actions)).forEach((slug) => {
+    (await listWorkflows(storage)).forEach((slug) => {
       picker.append(new Option(slug, slug));
     });
     picker.disabled = false;
-  } catch {
-    msg.textContent = 'Could not load workflows.';
+  } catch (e) {
+    msg.textContent = e.message;
   }
 
   const nextBtn = document.getElementById('next');
@@ -246,6 +239,16 @@ function setupTabs() {
     rejectForm.hidden = !on;
     actionsEl.hidden = on;
   };
+  const aiRow = document.getElementById('ai-fallback');
+  const copyBtn = document.getElementById('copy-prompt');
+  const manualBtn = document.getElementById('manual');
+  const manualForm = document.getElementById('manual-form');
+  const manualNote = document.getElementById('manual-note');
+  const promptText = document.getElementById('prompt-text');
+  const setManual = (on) => {
+    manualForm.hidden = !on;
+    actionsEl.hidden = on;
+  };
   const rejectTo = document.getElementById('reject-to');
   const rejectComment = document.getElementById('reject-comment');
   let currentRun = null;
@@ -255,9 +258,11 @@ function setupTabs() {
   const stepDetails = (run, i) => {
     const fmt = (t) => (t ? new Date(t).toLocaleString() : '');
     const times = run.times?.[i] || {};
+    const manual = run.manual?.find((m) => m.step === i);
     const rows = [
       ['Started', fmt(times.started || (i === 0 ? run.startedAt : ''))],
       ['Completed', fmt(times.completed)],
+      ['Completed manually', manual ? `${manual.by || 'Unknown'}${manual.note ? `: ${manual.note}` : ''}` : ''],
       ['Message', run.messages?.[i] || ''],
       ['Notify', (run.emails?.[i] || []).join(', ')],
       ['Approvers', (run.approvers?.[i] || []).join(', ')],
@@ -351,10 +356,42 @@ function setupTabs() {
     const allowed = !approvers.length || approvers.some((a) => a.toLowerCase() === me.toLowerCase());
     nextBtn.disabled = waiting || !allowed;
     rejectBtn.disabled = !allowed;
+    const hasPrompt = current < steps.length && !!run.prompts?.[current];
+    aiRow.hidden = !hasPrompt;
+    manualBtn.disabled = !allowed;
+    if (!hasPrompt) {
+      promptText.hidden = true;
+      setManual(false);
+    }
     approvalNote.hidden = allowed;
     approvalNote.textContent = allowed ? '' : `Waiting for approval from: ${approvers.join(', ')}`;
     rejectBtn.hidden = current < 1;
     if (current < 1) setRejecting(false);
+    // A finished workflow has nothing left to execute, reject or approve; Stop becomes "start new".
+    const finished = current >= steps.length;
+    if (finished) {
+      rejectForm.hidden = true;
+      manualForm.hidden = true;
+      approvalNote.hidden = true;
+    }
+    actionsEl.hidden = finished || !rejectForm.hidden || !manualForm.hidden;
+    stopBtn.classList.toggle('stop', !finished);
+    stopBtn.textContent = finished ? 'Start new workflow' : 'Stop';
+    stopBtn.title = finished ? 'Start a new workflow' : 'Stop workflow';
+    stopBtn.setAttribute('aria-label', stopBtn.title);
+  };
+
+  const notifyPeople = async (run, step, emails, message) => {
+    const from = await getUser(token);
+    await Promise.all(emails.map((email) => sendNotification(storage, email, {
+      workflow: run.workflow,
+      step,
+      message,
+      page: run.page,
+      link: pageLink(context, run.page),
+      from,
+      at: new Date().toISOString(),
+    })));
   };
 
   // Entering a Preview, Publish or Notify step runs it automatically.
@@ -363,35 +400,36 @@ function setupTabs() {
       autoComplete: true,
       working: 'Previewing page…',
       done: 'Page previewed.',
-      execute: () => publishTo('preview', context, token),
+      execute: () => storage.publish('preview', context.path),
     },
     Publish: {
       autoComplete: true,
       working: 'Publishing page…',
       done: 'Page published.',
-      execute: () => publishTo('live', context, token),
+      execute: () => storage.publish('live', context.path),
     },
     Notify: {
       autoComplete: true,
       working: 'Notifying…',
       done: 'Notifications sent.',
-      execute: async (run, index) => {
-        const from = await getUser(token);
-        await Promise.all((run.emails?.[index] || []).map((email) => sendNotification(
-          context,
-          actions,
-          email,
-          {
-            workflow: run.workflow,
-            step: run.steps[index],
-            message: run.messages?.[index] || '',
-            page: run.page,
-            link: pageLink(context, run.page),
-            from,
-            at: new Date().toISOString(),
-          },
-        )));
-      },
+      execute: (run, index) => notifyPeople(
+        run,
+        run.steps[index],
+        run.emails?.[index] || [],
+        run.messages?.[index] || '',
+      ),
+    },
+    // Approvers are told when a rejected run comes back to them for another look.
+    Approve: {
+      when: (run) => !!run.rejections?.length,
+      working: 'Notifying approvers…',
+      done: 'Approvers notified.',
+      execute: (run, index) => notifyPeople(
+        run,
+        run.steps[index],
+        run.approvers?.[index] || [],
+        `Ready for another look after changes (${run.workflow || 'workflow'}).`,
+      ),
     },
   };
 
@@ -408,14 +446,14 @@ function setupTabs() {
   const runStepAction = async (run) => {
     const index = run.current || 0;
     const action = STEP_ACTIONS[run.steps?.[index]];
-    if (!action || run.executed?.includes(index)) return;
+    if (!action || run.executed?.includes(index) || action.when?.(run) === false) return;
     msg.textContent = action.working;
     try {
       await action.execute(run, index);
       let updated = { ...run, executed: [...(run.executed || []), index] };
       const advance = !!action.autoComplete;
       if (advance) updated = moveNext(updated);
-      await saveRun(context, actions, updated);
+      await saveRun(context, storage, updated);
       showRun(updated);
       msg.textContent = action.done;
       if (advance) await runStepAction(updated);
@@ -426,9 +464,9 @@ function setupTabs() {
 
   rejectBtn.addEventListener('click', () => {
     rejectTo.replaceChildren(...currentRun.steps
-      .map((label, i) => new Option(`${i + 1}. ${label}`, String(i)))
+      .map((label, i) => new Option(`${i + 1}. ${label}${i === 0 ? ' (start of workflow)' : ''}`, String(i)))
       .slice(0, currentRun.current || 0));
-    rejectTo.value = String(rejectTo.options.length - 1);
+    rejectTo.value = '0';
     rejectComment.value = '';
     setRejecting(true);
     rejectComment.focus();
@@ -436,9 +474,17 @@ function setupTabs() {
 
   document.getElementById('reject-cancel').addEventListener('click', () => setRejecting(false));
 
-  // Reject: send the workflow back to an earlier step and record why.
+  rejectComment.addEventListener('input', () => rejectComment.setCustomValidity(''));
+
+  // Reject: send the workflow back (to the start by default), record why and tell the initiator.
   rejectForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const comment = rejectComment.value.trim();
+    if (!comment) {
+      rejectComment.setCustomValidity('Add a comment so the initiator knows what to change.');
+      rejectComment.reportValidity();
+      return;
+    }
     try {
       const from = Math.min(currentRun.current || 0, currentRun.steps.length - 1);
       const to = Number(rejectTo.value);
@@ -451,19 +497,86 @@ function setupTabs() {
         current: to,
         awaiting: undefined,
         executed: (currentRun.executed || []).filter((i) => i < to),
+        manual: (currentRun.manual || []).filter((m) => m.step < to),
         times,
         rejections: [
           ...(currentRun.rejections || []),
           {
-            from, to, comment: rejectComment.value.trim(), by: await getUser(token), at: now,
+            from, to, comment, by: await getUser(token), at: now,
           },
         ],
       };
       waiting = false;
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       setRejecting(false);
       showRun(run);
       msg.textContent = `Rejected back to ${run.steps[to]}.`;
+      const initiator = run.startedBy;
+      const rejecter = run.rejections[run.rejections.length - 1].by;
+      if (initiator && initiator.toLowerCase() !== (rejecter || '').toLowerCase()) {
+        try {
+          await notifyPeople(
+            run,
+            `Rejected at ${run.steps[from]}`,
+            [initiator],
+            `${rejecter || 'A reviewer'} sent this back to ${run.steps[to]}: ${comment}`,
+          );
+        } catch (err) {
+          msg.textContent = `Rejected back to ${run.steps[to]}, but ${initiator} could not be notified: ${err.message}`;
+        }
+      }
+      await runStepAction(run);
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  // Fallbacks for Coworker AI steps when the chat can't be used.
+  const stepPrompt = () => {
+    const prompt = currentRun.prompts?.[currentRun.current || 0];
+    return `${prompt}\n\nPage: ${currentRun.page}`;
+  };
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(stepPrompt());
+      promptText.hidden = true;
+      msg.textContent = 'Prompt copied.';
+    } catch {
+      // Clipboard access can be blocked in an embedded frame; let the author copy it by hand.
+      promptText.value = stepPrompt();
+      promptText.hidden = false;
+      promptText.select();
+      msg.textContent = 'Could not copy automatically. Copy the prompt below.';
+    }
+  });
+
+  manualBtn.addEventListener('click', () => {
+    manualNote.value = '';
+    setManual(true);
+    manualNote.focus();
+  });
+
+  document.getElementById('manual-cancel').addEventListener('click', () => setManual(false));
+
+  manualForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const entry = {
+        step: currentRun.current || 0,
+        by: await getUser(token),
+        at: new Date().toISOString(),
+        note: manualNote.value.trim(),
+      };
+      const run = moveNext({
+        ...currentRun,
+        awaiting: undefined,
+        manual: [...(currentRun.manual || []), entry],
+      });
+      waiting = false;
+      await saveRun(context, storage, run);
+      setManual(false);
+      showRun(run);
       await runStepAction(run);
     } catch (err) {
       msg.textContent = err.message;
@@ -490,7 +603,7 @@ function setupTabs() {
       }
       run = run || moveNext(currentRun);
       currentRun = run;
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       showRun(run);
       if (run.awaiting === undefined) await runStepAction(run);
     } catch (e) {
@@ -506,13 +619,13 @@ function setupTabs() {
     try {
       const cleared = { ...run, awaiting: undefined };
       if (detail.status !== 'completed') {
-        await saveRun(context, actions, cleared);
+        await saveRun(context, storage, cleared);
         showRun(cleared);
         msg.textContent = `Coworker did not finish (${detail.status}). Execute the step again to retry.`;
         return;
       }
       const next = moveNext(cleared);
-      await saveRun(context, actions, next);
+      await saveRun(context, storage, next);
       showRun(next);
       msg.textContent = 'Coworker finished.';
       await runStepAction(next);
@@ -529,18 +642,21 @@ function setupTabs() {
   }
 
   try {
-    const run = await getRun(context, actions);
+    const run = await getRun(context, storage);
     showRun(run);
     if (run) await runStepAction(run);
-  } catch {
-    showRun(null);
+  } catch (e) {
+    msg.textContent = e.message;
+    startBtn.disabled = true;
   }
 
   stopBtn.addEventListener('click', async () => {
     try {
-      await deleteRun(context, actions);
+      const finished = !!currentRun && (currentRun.current || 0) >= currentRun.steps.length;
+      await deleteRun(context, storage);
+      waiting = false;
       showRun(null);
-      msg.textContent = 'Workflow stopped.';
+      msg.textContent = finished ? 'Ready to start a new workflow.' : 'Workflow stopped.';
     } catch (e) {
       msg.textContent = e.message;
     }
@@ -549,7 +665,7 @@ function setupTabs() {
   startBtn.addEventListener('click', async () => {
     const page = context.path || 'the current page';
     try {
-      const wf = await loadWorkflow(context, actions, picker.value);
+      const wf = await loadWorkflow(storage, picker.value);
       const run = {
         workflow: wf.name || picker.value,
         slug: picker.value,
@@ -564,7 +680,7 @@ function setupTabs() {
         startedAt: new Date().toISOString(),
         startedBy: await getUser(token),
       };
-      await saveRun(context, actions, run);
+      await saveRun(context, storage, run);
       showRun(run);
       msg.textContent = 'Workflow started.';
       await runStepAction(run);
