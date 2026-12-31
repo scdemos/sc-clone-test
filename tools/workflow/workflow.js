@@ -286,7 +286,10 @@ function setupTabs() {
     const host = { Preview: ['aem.page', 'Open preview'], Publish: ['aem.live', 'Open live page'] }[run.steps[i]];
     if (host) {
       const { org, repo, site } = context;
-      const path = (run.page || '').replace(/\.html$/, '').replace(/\/index$/, '/');
+      const structuredPreview = run.steps[i] === 'Preview' && context.view === 'form';
+      let path = (run.page || '').replace(/\.html$/, '');
+      if (structuredPreview && !path.endsWith('.json')) path += '.json';
+      if (!structuredPreview) path = path.replace(/\/index$/, '/');
       const link = document.createElement('a');
       link.href = `https://main--${repo || site}--${org}.${host[0]}${path.startsWith('/') ? path : `/${path}`}`;
       link.target = '_blank';
