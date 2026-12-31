@@ -56,12 +56,24 @@ export async function createWorkflowStorage({ org, repo, site }, { daFetch }) {
       if (resp.status !== 404) check(resp, 'delete', path);
     },
     async publish(env, path) {
-      const clean = `/${(path || '').replace(/^\//, '')}`;
+      const clean = `/${(path || '').replace(/^\//, '')}`.replace(/\.html$/, '');
+      let target = clean;
+      // Structured content lives in the Helix 6 source as <path>.json and is previewed that way.
+      // A folder listing tells the two apart without a failing request for normal pages.
+      if (upgraded && !/\.json$/.test(clean)) {
+        const cut = clean.lastIndexOf('/') + 1;
+        const resp = await request(source(clean.slice(0, cut)), { cache: 'no-store' });
+        if (resp.ok) {
+          const names = (await resp.json()).map((item) => item.name);
+          const file = clean.slice(cut);
+          if (names.includes(`${file}.json`) && !names.includes(`${file}.html`)) target = `${clean}.json`;
+        }
+      }
       const url = upgraded
-        ? `${base}/${env}${clean}`
-        : `${HLX_ADMIN}/${env}/${org}/${name}/main${clean.replace(/\.html$/, '')}`;
+        ? `${base}/${env}${target}`
+        : `${HLX_ADMIN}/${env}/${org}/${name}/main${clean}`;
       const resp = await request(url, { method: 'POST' });
-      check(resp, env === 'live' ? 'publish' : 'preview', path);
+      check(resp, env === 'live' ? 'publish' : 'preview', target);
     },
   };
 }

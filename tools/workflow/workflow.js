@@ -239,6 +239,16 @@ function setupTabs() {
     rejectForm.hidden = !on;
     actionsEl.hidden = on;
   };
+  const aiRow = document.getElementById('ai-fallback');
+  const copyBtn = document.getElementById('copy-prompt');
+  const manualBtn = document.getElementById('manual');
+  const manualForm = document.getElementById('manual-form');
+  const manualNote = document.getElementById('manual-note');
+  const promptText = document.getElementById('prompt-text');
+  const setManual = (on) => {
+    manualForm.hidden = !on;
+    actionsEl.hidden = on;
+  };
   const rejectTo = document.getElementById('reject-to');
   const rejectComment = document.getElementById('reject-comment');
   let currentRun = null;
@@ -248,9 +258,11 @@ function setupTabs() {
   const stepDetails = (run, i) => {
     const fmt = (t) => (t ? new Date(t).toLocaleString() : '');
     const times = run.times?.[i] || {};
+    const manual = run.manual?.find((m) => m.step === i);
     const rows = [
       ['Started', fmt(times.started || (i === 0 ? run.startedAt : ''))],
       ['Completed', fmt(times.completed)],
+      ['Completed manually', manual ? `${manual.by || 'Unknown'}${manual.note ? `: ${manual.note}` : ''}` : ''],
       ['Message', run.messages?.[i] || ''],
       ['Notify', (run.emails?.[i] || []).join(', ')],
       ['Approvers', (run.approvers?.[i] || []).join(', ')],
@@ -341,10 +353,29 @@ function setupTabs() {
     const allowed = !approvers.length || approvers.some((a) => a.toLowerCase() === me.toLowerCase());
     nextBtn.disabled = waiting || !allowed;
     rejectBtn.disabled = !allowed;
+    const hasPrompt = current < steps.length && !!run.prompts?.[current];
+    aiRow.hidden = !hasPrompt;
+    manualBtn.disabled = !allowed;
+    if (!hasPrompt) {
+      promptText.hidden = true;
+      setManual(false);
+    }
     approvalNote.hidden = allowed;
     approvalNote.textContent = allowed ? '' : `Waiting for approval from: ${approvers.join(', ')}`;
     rejectBtn.hidden = current < 1;
     if (current < 1) setRejecting(false);
+    // A finished workflow has nothing left to execute, reject or approve; Stop becomes "start new".
+    const finished = current >= steps.length;
+    if (finished) {
+      rejectForm.hidden = true;
+      manualForm.hidden = true;
+      approvalNote.hidden = true;
+    }
+    actionsEl.hidden = finished || !rejectForm.hidden || !manualForm.hidden;
+    stopBtn.classList.toggle('stop', !finished);
+    stopBtn.textContent = finished ? 'Start new workflow' : 'Stop';
+    stopBtn.title = finished ? 'Start a new workflow' : 'Stop workflow';
+    stopBtn.setAttribute('aria-label', stopBtn.title);
   };
 
   const notifyPeople = async (run, step, emails, message) => {
@@ -463,6 +494,7 @@ function setupTabs() {
         current: to,
         awaiting: undefined,
         executed: (currentRun.executed || []).filter((i) => i < to),
+        manual: (currentRun.manual || []).filter((m) => m.step < to),
         times,
         rejections: [
           ...(currentRun.rejections || []),
@@ -490,6 +522,58 @@ function setupTabs() {
           msg.textContent = `Rejected back to ${run.steps[to]}, but ${initiator} could not be notified: ${err.message}`;
         }
       }
+      await runStepAction(run);
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  // Fallbacks for Coworker AI steps when the chat can't be used.
+  const stepPrompt = () => {
+    const prompt = currentRun.prompts?.[currentRun.current || 0];
+    return `${prompt}\n\nPage: ${currentRun.page}`;
+  };
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(stepPrompt());
+      promptText.hidden = true;
+      msg.textContent = 'Prompt copied.';
+    } catch {
+      // Clipboard access can be blocked in an embedded frame; let the author copy it by hand.
+      promptText.value = stepPrompt();
+      promptText.hidden = false;
+      promptText.select();
+      msg.textContent = 'Could not copy automatically. Copy the prompt below.';
+    }
+  });
+
+  manualBtn.addEventListener('click', () => {
+    manualNote.value = '';
+    setManual(true);
+    manualNote.focus();
+  });
+
+  document.getElementById('manual-cancel').addEventListener('click', () => setManual(false));
+
+  manualForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const entry = {
+        step: currentRun.current || 0,
+        by: await getUser(token),
+        at: new Date().toISOString(),
+        note: manualNote.value.trim(),
+      };
+      const run = moveNext({
+        ...currentRun,
+        awaiting: undefined,
+        manual: [...(currentRun.manual || []), entry],
+      });
+      waiting = false;
+      await saveRun(context, storage, run);
+      setManual(false);
+      showRun(run);
       await runStepAction(run);
     } catch (err) {
       msg.textContent = err.message;
@@ -565,10 +649,11 @@ function setupTabs() {
 
   stopBtn.addEventListener('click', async () => {
     try {
+      const finished = !!currentRun && (currentRun.current || 0) >= currentRun.steps.length;
       await deleteRun(context, storage);
       waiting = false;
       showRun(null);
-      msg.textContent = 'Workflow stopped.';
+      msg.textContent = finished ? 'Ready to start a new workflow.' : 'Workflow stopped.';
     } catch (e) {
       msg.textContent = e.message;
     }

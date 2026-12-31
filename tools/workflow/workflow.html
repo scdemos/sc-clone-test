@@ -40,7 +40,21 @@
             <button id="next" type="button">Execute step</button>
             <button id="reject" type="button" class="secondary">Reject</button>
           </div>
+          <div id="ai-fallback" class="action-row" hidden>
+            <button id="copy-prompt" type="button" class="secondary">Copy prompt</button>
+            <button id="manual" type="button" class="secondary">Complete manually</button>
+          </div>
+          <textarea id="prompt-text" class="prompt-text" rows="4" readonly aria-label="Step prompt" hidden></textarea>
         </div>
+        <form id="manual-form" class="reject-form" hidden>
+          <h3>Complete step manually</h3>
+          <label for="manual-note">Note (optional)</label>
+          <textarea id="manual-note" rows="3" placeholder="What was done instead of the Coworker AI step?"></textarea>
+          <div class="action-row">
+            <button id="manual-confirm" type="submit">Mark step complete</button>
+            <button id="manual-cancel" type="button" class="secondary">Cancel</button>
+          </div>
+        </form>
         <form id="reject-form" class="reject-form" hidden>
           <h3>Reject step</h3>
           <label for="reject-to">Send back to</label>
