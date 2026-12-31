@@ -14,6 +14,8 @@
     />
     <link rel="icon" href="data:," />
     <script type="importmap">{ "imports": { "da-lit": "https://da.live/deps/lit/dist/index.js" } }</script>
+    <!-- Capture the form channel before remote UI imports can delay the panel bootstrap. -->
+    <script src="./form.js" type="module"></script>
     <script src="https://da.live/nx/utils/sdk.js" type="module"></script>
     <link rel="stylesheet" href="https://da.live/nx2/styles/styles.css" />
     <link rel="stylesheet" href="https://da.live/nx2/styles/buttons.css" />

@@ -203,7 +203,7 @@ export function detailsView(ctx) {
       replaceChooser(ctx),
       el('p', { className: 'ext-help' }, caps.drag || ctx.standalone
         ? 'Or drag the preview onto the page.'
-        : 'Insert places the image at the cursor.'),
+        : ctx.structured ? 'Select an image field on the form, then click Insert.' : 'Insert places the image at the cursor.'),
       el('details', { className: 'ext-html' },
         el('summary', {}, 'HTML to be placed'),
         htmlCode)));

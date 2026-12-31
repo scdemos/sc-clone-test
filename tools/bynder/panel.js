@@ -8,6 +8,7 @@ import {
   RIGHTS_WARNING, insertHtml, isSandboxPortal, normalizePortal, placement,
 } from './model.js';
 import { blockImages, swapBlockImage } from './replace.js';
+import { selectedField } from './form.js';
 import {
   captureFocus, el, icon, popoverOpen, restoreFocus,
 } from './ui.js';
@@ -30,6 +31,14 @@ const REPLACE_ERRORS = {
   timeout: 'Workspace didn\'t answer. Check the page before you try again.',
   disconnected: 'Workspace disconnected. Check the page before you try again.',
 };
+const FIELD_ERRORS = {
+  'not-open': 'Open a document and select its image field, then try again.',
+  'not-found': 'The selected field no longer exists. Select an image field and try again.',
+  unsupported: 'Select an image field, not a group or a list.',
+  readonly: 'You can\'t edit this field.',
+  invalid: 'Select an image field to insert this asset.',
+  conflict: 'The field changed while inserting. Check its value before trying again.',
+};
 
 function wireTabKeys(tablist, current, onSelect) {
   tablist.addEventListener('keydown', (e) => {
@@ -45,15 +54,19 @@ function wireTabKeys(tablist, current, onSelect) {
 
 export function mountPanel(root, {
   actions = {}, capabilities = {}, storage, persistent = true, demoClient = null, embedded = false,
-  live = document.getElementById('ext-live'),
+  live = document.getElementById('ext-live'), editor,
 }) {
   const demo = Boolean(demoClient);
+  const structured = editor === 'structured-content';
   const caps = {
-    insert: typeof actions.sendHTML === 'function',
-    replace: capabilities.sendHTMLReplace === 1 && typeof actions.sendHTML === 'function',
+    insert: structured
+      ? capabilities.setValue === 1 && capabilities.liveData === 1
+        && typeof actions.setValue === 'function' && typeof actions.subscribeLiveData === 'function'
+      : typeof actions.sendHTML === 'function',
+    replace: !structured && capabilities.sendHTMLReplace === 1 && typeof actions.sendHTML === 'function',
     // makeDraggable uses Workspace's drag session when the host advertises dragDrop, and the
     // browser's own drag and drop on older hosts, so offer dragging whenever it exists.
-    drag: typeof actions.makeDraggable === 'function',
+    drag: !structured && typeof actions.makeDraggable === 'function',
     live: capabilities.liveDocument === 1 && typeof actions.subscribeLiveDocument === 'function',
   };
   const portal = demo ? '' : normalizePortal(storage.getSetting('portal', '') || '');
@@ -91,6 +104,7 @@ export function mountPanel(root, {
   let dragTimer = null;
   let renderQueued = false;
   let liveDoc = null; // latest live-document snapshot: { html, blockIndex }
+  let liveData = null;
   const disposers = { grid: [], details: [] };
   const ctx = {}; // what the views read and call; filled in below the flows
 
@@ -239,8 +253,27 @@ export function mountPanel(root, {
   function insert() {
     const placed = placementFor(state.selected);
     if (!placed.html) { toast('This asset has no image to place.', VARIANT_ERROR); return; }
-    if (!caps.insert) { standaloneToast('Insert', placed); return; }
+    if (!caps.insert) {
+      if (embedded) toast('This Workspace host does not support inserting assets.', VARIANT_ERROR);
+      else standaloneToast('Insert', placed);
+      return;
+    }
+    const field = structured ? selectedField(liveData) : null;
+    if (structured && !field) {
+      toast('Select an image field on the form, then click Insert.', VARIANT_ERROR);
+      return;
+    }
     guard('Inserting', async () => {
+      if (structured) {
+        const { pointer, ...options } = field;
+        const result = await actions.setValue(pointer, { src: placed.src, alt: placed.alt }, options);
+        if (!result?.ok) {
+          throw new Error(FIELD_ERRORS[result?.error] ?? REPLACE_ERRORS[result?.error]
+            ?? result?.message ?? 'The image couldn\'t be inserted into this field.');
+        }
+        toast(withRights('Image added to the selected field.', placed), placed.limitedRights ? VARIANT_WARNING : undefined);
+        return;
+      }
       // Today's SDK posts a plain insert and returns undefined; a host that answers is checked.
       const result = await actions.sendHTML(insertHtml(placed.html));
       if (result && !result.ok) {
@@ -343,6 +376,7 @@ export function mountPanel(root, {
     demo,
     persistent,
     standalone: !embedded,
+    structured,
     set,
     search,
     setFilter,
@@ -424,6 +458,9 @@ export function mountPanel(root, {
     restoreFocus(root, focus);
   }
 
+  if (structured && capabilities.liveData === 1 && typeof actions.subscribeLiveData === 'function') {
+    actions.subscribeLiveData((snapshot) => { liveData = snapshot; });
+  }
   if (caps.live) {
     actions.subscribeLiveDocument(({ html, selection } = {}) => {
       const blockIndex = Number.isInteger(selection?.blockIndex) ? selection.blockIndex : null;

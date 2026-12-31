@@ -63,6 +63,14 @@ other agents can load [`.skills/tutorial-screencast/SKILL.md`](.skills/tutorial-
 - **Specs:** every published tutorial has its spec in `.skills/tutorial-screencast/specs/`, so you can re-record one
   when the UI changes. Recordings stay local in `out/` (git-ignored).
 
+## Bynder assets
+
+The `tools/bynder/bynder.html` extension supports both document and structured-content editors.
+In the form editor, select an image field before clicking **Insert**; the extension updates
+that field's asset URL and alt text and checks the host's response. Groups, lists and read-only
+fields cannot accept an asset. Document editors retain cursor insertion, replacement and dragging.
+Open `tools/bynder/bynder.html?demo=1` for sample assets; a standalone tab does not edit a document.
+
 ## Documentation
 
 Before using the aem-boilerplate, we recommand you to go through the documentation on https://www.aem.live/docs/ and more specifically:

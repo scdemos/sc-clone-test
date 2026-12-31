@@ -9,6 +9,7 @@ import { setConfig } from 'https://da.live/nx2/scripts/nx.js';
 import { mountPanel } from './panel.js';
 import { browserStorage, panelStore } from './storage.js';
 import { CODE_BASE } from './ui.js';
+import { formActions } from './form.js';
 
 const SDK_TIMEOUT_MS = 2500;
 const SHARED_COMPONENTS = [
@@ -30,7 +31,8 @@ async function connectSdk() {
   // Opened directly in a tab there is no host to answer, so don't wait for one.
   if (!framed()) return null;
   const timeout = new Promise((resolve) => { setTimeout(() => resolve(null), SDK_TIMEOUT_MS); });
-  return Promise.race([DA_SDK, timeout]).catch(() => null);
+  const sdk = await Promise.race([DA_SDK, timeout]);
+  return sdk ? { ...sdk, actions: formActions(sdk) } : null;
 }
 
 async function init() {
@@ -54,6 +56,7 @@ async function init() {
     persistent,
     demoClient,
     embedded: Boolean(sdk),
+    editor: sdk?.editor,
   });
 }
 
