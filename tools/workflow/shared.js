@@ -59,9 +59,15 @@ export async function createWorkflowStorage({ org, repo, site }, { daFetch }) {
       const clean = `/${(path || '').replace(/^\//, '')}`.replace(/\.html$/, '');
       let target = clean;
       // Structured content lives in the Helix 6 source as <path>.json and is previewed that way.
+      // A folder listing tells the two apart without a failing request for normal pages.
       if (upgraded && !/\.json$/.test(clean)) {
-        const doc = await request(source(`${clean}.json`), { cache: 'no-store' });
-        if (doc.ok) target = `${clean}.json`;
+        const cut = clean.lastIndexOf('/') + 1;
+        const resp = await request(source(clean.slice(0, cut)), { cache: 'no-store' });
+        if (resp.ok) {
+          const names = (await resp.json()).map((item) => item.name);
+          const file = clean.slice(cut);
+          if (names.includes(`${file}.json`) && !names.includes(`${file}.html`)) target = `${clean}.json`;
+        }
       }
       const url = upgraded
         ? `${base}/${env}${target}`
