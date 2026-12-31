@@ -574,7 +574,6 @@ function setupTabs() {
       await saveRun(context, storage, run);
       setManual(false);
       showRun(run);
-      msg.textContent = 'Step completed manually.';
       await runStepAction(run);
     } catch (err) {
       msg.textContent = err.message;
