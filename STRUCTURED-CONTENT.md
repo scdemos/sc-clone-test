@@ -18,6 +18,8 @@ One authored entry (an offer, a story, an event, a house) shows up on the websit
 
 An entry and its page share a path: `/en/offers/member-week` is the page, `/en/offers/member-week.json` is the same entry as JSON for the app. Add `.json` to any detail page and you get its content. Entries reference each other by that path: an event's `house` is `/en/houses/new-york`, a collection's `items` are entry paths. Data that isn't a page (collections, app screens, the membership, FAQ and updates documents) stays under `/en/data/`. `scripts/sc.js` still accepts the older `/en/data/<type>/<slug>` form.
 
+When the Workflow tool is opened from the Structured Content form editor, **Open preview** opens the entry's `.json` URL. Workflows opened from the page editor keep the regular page preview URL.
+
 ## Which pages are authored and which come from SC
 
 The site keeps a few authored pages for what authors want to lay out freely, and every one of them pulls its lists from SC:

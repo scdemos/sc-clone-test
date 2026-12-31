@@ -256,6 +256,8 @@ function connectForm(ctx) {
 
 export function settingsView(ctx) {
   const { state, caps } = ctx;
+  // Sandbox portals report state.connection as 'connected' from saveSettings, so they read as a
+  // normal connection here, same as the header: only ?demo=1 ever shows as "Demo".
   const [variant, label] = CONNECTION[ctx.demo ? 'demo' : state.connection] ?? CONNECTION.none;
   const capsList = [
     ['Insert at cursor', caps.insert],
